@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="OptionPulse" />
-  <title>OptionPulse — Simple Buy / Sell Guide</title>
+  <title>OptionPulse — Market Research &amp; Goal Planner</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
 :root {
   --bg: #0b0e14;
-  --card: #131822;
-  --card-2: #1b2230;
+  --card: #121721;
+  --card-2: #1a2130;
   --line: rgba(255, 255, 255, 0.08);
   --text: #f3f6fb;
   --muted: #93a0b5;
@@ -25,7 +25,9 @@
   --red-bg: rgba(244, 63, 94, 0.14);
   --amber: #f59e0b;
   --amber-bg: rgba(245, 158, 11, 0.14);
-  --r: 16px;
+  --blue: #38bdf8;
+  --blue-bg: rgba(56, 189, 248, 0.13);
+  --r: 15px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -33,700 +35,621 @@
 html, body {
   background: var(--bg); color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
-  font-size: 14px; line-height: 1.45; min-height: 100vh;
+  font-size: 14px; line-height: 1.42; min-height: 100vh;
 }
 
-.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.app { max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
 
 /* Header */
 .header {
-  position: sticky; top: 0; z-index: 30;
+  position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between;
-  padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
-  background: rgba(11, 14, 20, 0.92); backdrop-filter: blur(12px);
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: rgba(11, 14, 20, 0.94); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 8px; cursor: help; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
-.dot.ok { background: var(--green); box-shadow: 0 0 10px rgba(34,197,94,0.7); }
+.brand { display: flex; align-items: center; gap: 7px; cursor: help; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.dot.ok { background: var(--green); box-shadow: 0 0 9px rgba(34,197,94,0.7); }
 .dot.err { background: var(--red); }
-.brand-name { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; }
-.header-right { display: flex; gap: 7px; }
+.brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+.ver-pill { font-size: 9.5px; font-weight: 700; color: var(--blue); background: var(--blue-bg); padding: 2px 7px; border-radius: 99px; }
+.header-right { display: flex; gap: 6px; }
 .icon-pill {
   border: 1px solid var(--line); background: var(--card); color: var(--text);
-  min-width: 34px; height: 32px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  min-width: 32px; height: 30px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
 }
-.icon-pill.text { padding: 0 12px; font-size: 12px; }
+.icon-pill.text { padding: 0 11px; font-size: 11.5px; }
 .icon-pill.red { color: var(--red); }
 
 /* Main */
-.main { flex: 1; padding: 12px 13px calc(82px + env(safe-area-inset-bottom)); }
-.view { display: none; flex-direction: column; gap: 12px; }
-.view.active { display: flex; }
-.stack { display: flex; flex-direction: column; gap: 12px; }
+.main { flex: 1; padding: 11px 12px calc(80px + env(safe-area-inset-bottom)); }
+.view, .stack { display: none; flex-direction: column; gap: 11px; }
+.view.active, .stack { display: flex; }
 
-/* Segmented Bar */
-.seg-bar {
-  display: grid; grid-template-columns: 1fr 1fr;
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: 12px; padding: 3px; gap: 3px;
-}
-.seg {
-  border: none; background: transparent; color: var(--muted);
-  font-size: 13px; font-weight: 700; padding: 9px; border-radius: 9px; cursor: pointer;
-}
-.seg.active { background: var(--card-2); color: var(--text); }
-
-/* Picker Row */
-.picker-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.chip-group { display: flex; gap: 5px; }
-.chip {
-  border: 1px solid var(--line); background: var(--card); color: var(--muted);
-  border-radius: 99px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-}
-.chip.active { background: #f3f6fb; color: #0b0e14; border-color: #f3f6fb; }
-
-/* Cards */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 15px; }
-.main-card.buy { border-color: rgba(34,197,94,0.5); }
-.main-card.sell { border-color: rgba(244,63,94,0.5); }
-.main-card.wait { border-color: rgba(245,158,11,0.3); }
-
-.label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-.muted { font-size: 11.5px; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 13px; }
+.label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.45px; }
+.tiny { font-size: 11px; color: var(--muted); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .green { color: var(--green) !important; }
 .red { color: var(--red) !important; }
 .amber { color: var(--amber) !important; }
-.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-/* ==================== ACTIVE LIVE TRADE COACH ==================== */
-.live-trade {
-  border-radius: var(--r); padding: 15px;
-  border: 2px solid rgba(56,189,248,0.55);
-  background: linear-gradient(180deg, #162032, #111620);
+/* Segmented */
+.seg-bar { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg { border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 8px; border-radius: 9px; cursor: pointer; }
+.seg.active { background: var(--card-2); color: var(--text); }
+
+/* Goal Card */
+.goal-card { border-color: rgba(56, 189, 248, 0.28); }
+.preset-mini { display: flex; gap: 3px; }
+.preset-mini button {
+  border: 1px solid var(--line); background: var(--card-2); color: var(--muted);
+  font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; cursor: pointer;
 }
-.live-trade.win { border-color: var(--green); background: linear-gradient(180deg, rgba(34,197,94,0.18), #111620); }
-.live-trade.loss { border-color: var(--red); background: linear-gradient(180deg, rgba(244,63,94,0.18), #111620); }
-.live-trade.timeup { border-color: var(--amber); background: linear-gradient(180deg, rgba(245,158,11,0.18), #111620); }
-
-.lt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.lt-badge { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgba(56,189,248,0.16); color: #7dd3fc; }
-.live-trade.win .lt-badge { background: var(--green-bg); color: var(--green); }
-.live-trade.loss .lt-badge { background: var(--red-bg); color: var(--red); }
-.live-trade.timeup .lt-badge { background: var(--amber-bg); color: var(--amber); }
-
-.lt-timer { font-size: 12px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
-.lt-instruction { font-size: 16px; font-weight: 800; margin-top: 9px; line-height: 1.3; }
-.lt-desc { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
-
-.lt-money { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 12px 0; }
-.lt-money div { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 9px 8px; text-align: center; }
-.lt-money span { display: block; font-size: 10px; color: var(--muted); }
-.lt-money strong { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-.lt-track {
-  position: relative; height: 10px; border-radius: 99px; margin: 8px 0 4px;
-  background: linear-gradient(90deg, rgba(244,63,94,0.45), rgba(255,255,255,0.12) 40%, rgba(34,197,94,0.45));
+.preset-mini button.active { background: #f3f6fb; color: #0b0e14; border-color: #f3f6fb; }
+.goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.goal-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 10px; font-weight: 700; color: var(--muted); }
+.goal-grid input {
+  width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+  border-radius: 9px; padding: 8px 8px; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.lt-entry { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,0.7); }
-.lt-dot {
-  position: absolute; top: 50%; transform: translate(-50%, -50%);
-  width: 15px; height: 15px; border-radius: 50%; background: #fff;
-  border: 2.5px solid #0b0e14; box-shadow: 0 0 10px #fff; transition: left 0.35s ease;
+.goal-hint {
+  margin-top: 8px; font-size: 11px; padding: 6px 9px; border-radius: 8px;
+  background: var(--card-2); color: #cbd5e1;
 }
-.lt-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.goal-hint.bad { background: var(--red-bg); color: #fecdd3; }
+.goal-hint.ok { background: var(--green-bg); color: #bbf7d0; }
 
-.lt-manual { display: flex; gap: 6px; margin-bottom: 8px; }
-.lt-manual input {
-  flex: 1; background: var(--bg); border: 1px solid var(--line); color: var(--text);
-  border-radius: 9px; padding: 8px 10px; font-size: 13px; font-weight: 700;
-}
-.lt-btns { display: flex; gap: 7px; }
-.lt-btns button {
-  flex: 1; border: none; border-radius: 10px; padding: 11px;
-  font-size: 13px; font-weight: 800; cursor: pointer; background: var(--card-2); color: var(--text);
-}
-.lt-btns button.exit-green { background: var(--green); color: #052e16; }
-.lt-btns button.exit-red { background: var(--red); color: #fff; }
-
-/* Price Row */
-.price-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.big-price { font-size: 31px; font-weight: 800; letter-spacing: -0.9px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.live-tag { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--card-2); color: var(--muted); }
-.live-tag.up { background: var(--green-bg); color: var(--green); }
-.live-tag.down { background: var(--red-bg); color: var(--red); }
-
-/* HUGE VERDICT */
-.verdict-box {
-  margin: 13px 0; padding: 14px; border-radius: 13px;
-  background: var(--amber-bg); text-align: center;
-}
-.main-card.buy .verdict-box { background: var(--green-bg); }
-.main-card.sell .verdict-box { background: var(--red-bg); }
-.verdict-word { font-size: 22px; font-weight: 900; letter-spacing: -0.3px; color: var(--amber); }
-.main-card.buy .verdict-word { color: var(--green); }
-.main-card.sell .verdict-word { color: var(--red); }
-.verdict-sub { font-size: 12.5px; color: #dbe4f0; margin-top: 4px; }
-
-/* Power Bar (Score made dead simple) */
-.power-wrap { margin-bottom: 14px; cursor: help; }
-.power-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--muted); }
-.power-head strong { color: var(--text); }
-.power-track {
-  position: relative; height: 12px; border-radius: 99px; overflow: hidden;
-  display: grid; grid-template-columns: 30% 40% 30%;
-}
-.zone-sell { background: rgba(244,63,94,0.45); }
-.zone-wait { background: rgba(245,158,11,0.32); }
-.zone-buy { background: rgba(34,197,94,0.45); }
-.power-pin {
-  position: absolute; top: 50%; transform: translate(-50%, -50%);
-  width: 6px; height: 16px; border-radius: 3px; background: #fff;
-  box-shadow: 0 0 8px #000; transition: left 0.35s ease;
-}
-.power-labels { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; margin-top: 4px; }
-
-/* Money Box */
-.money-box { background: var(--card-2); border-radius: 13px; padding: 12px; margin-bottom: 12px; }
-.money-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-.amt-pills { display: flex; gap: 4px; }
-.amt-pills button {
+/* Pickers */
+.picker-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chip-group { display: flex; gap: 4px; }
+.chip {
   border: 1px solid var(--line); background: var(--card); color: var(--muted);
-  font-size: 10.5px; font-weight: 700; padding: 4px 7px; border-radius: 7px; cursor: pointer;
+  border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.amt-pills button.active { background: #f3f6fb; color: #0b0e14; }
-.money-inp-row { display: flex; gap: 7px; margin-bottom: 10px; }
-.inp-box {
-  flex: 1; display: flex; align-items: center; gap: 5px;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 11px;
+.chip.active { background: #f3f6fb; color: #0b0e14; border-color: #f3f6fb; }
+
+/* ==================== INTERACTIVE CHART ==================== */
+.chart-card { padding: 11px; display: flex; flex-direction: column; gap: 7px; }
+.chart-card.expanded {
+  position: fixed; inset: 0; z-index: 80; border-radius: 0; max-width: 100vw;
+  background: var(--bg); padding: 14px;
 }
-.inp-box span { color: var(--muted); font-weight: 800; font-size: 15px; }
-.inp-box input {
-  width: 100%; border: none; background: transparent; color: var(--text);
-  font-size: 16px; font-weight: 800; padding: 9px 0; outline: none; font-variant-numeric: tabular-nums;
+.chart-card.expanded .chart-wrap { flex: 1; height: auto; min-height: 360px; }
+
+.chart-toolbar, .chart-controls { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ct-group { display: flex; gap: 3px; background: var(--card-2); padding: 2px; border-radius: 8px; }
+.ct-btn {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
 }
-.lev-sel {
-  background: var(--bg); border: 1px solid var(--line); color: var(--text);
-  border-radius: 10px; padding: 0 10px; font-size: 12.5px; font-weight: 700;
+.ct-btn.active { background: #f3f6fb; color: #0b0e14; }
+.ct-btn.drawing { background: var(--amber); color: #0b0e14; }
+
+.chart-readout { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-readout strong { color: #fff; }
+.chart-wrap { position: relative; height: 255px; width: 100%; touch-action: none; background: #0e121a; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+#interactiveChart { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 9px; font-size: 10px; color: var(--muted); }
+.chart-legend i { display: inline-block; width: 9px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+/* ==================== RESEARCH VERDICT CARD ==================== */
+.verdict-card.buy { border-color: rgba(34, 197, 94, 0.55); }
+.verdict-card.sell { border-color: rgba(244, 63, 94, 0.55); }
+.verdict-card.wait { border-color: rgba(245, 158, 11, 0.35); }
+
+.mini-btn {
+  border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; cursor: pointer;
 }
 
-.money-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 7px; }
-.mr-cell { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 9px 8px; text-align: center; }
-.mr-cell span { display: block; font-size: 10px; color: var(--muted); }
-.mr-cell strong { display: block; font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.mr-cell small { display: block; font-size: 10px; color: var(--muted); }
-.mr-cell.win strong { color: var(--green); }
-.mr-cell.loss strong { color: var(--red); }
+.scan-progress { margin: 8px 0; font-size: 11px; color: var(--blue); }
+.sp-bar { height: 5px; background: var(--card-2); border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+.sp-fill { height: 100%; width: 0%; background: var(--blue); transition: width 0.25s ease; }
 
-/* Timing Row */
-.timing-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
-.t-cell { background: var(--card-2); border-radius: 10px; padding: 8px 6px; text-align: center; }
-.t-cell span { display: block; font-size: 9.5px; color: var(--muted); }
-.t-cell strong { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.v-banner { margin: 10px 0; padding: 13px; border-radius: 12px; background: var(--amber-bg); text-align: center; }
+.verdict-card.buy .v-banner { background: var(--green-bg); }
+.verdict-card.sell .v-banner { background: var(--red-bg); }
+.v-title { font-size: 18px; font-weight: 900; color: var(--amber); }
+.verdict-card.buy .v-title { color: var(--green); }
+.verdict-card.sell .v-title { color: var(--red); }
+.v-sub { font-size: 12px; color: #dbe4f0; margin-top: 3px; line-height: 1.4; }
 
-/* Action Button */
+.plan-box { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 11px; }
+.plan-cell { background: var(--card-2); border-radius: 10px; padding: 9px 10px; }
+.plan-cell span { display: block; font-size: 10px; color: var(--muted); }
+.plan-cell strong { display: block; font-size: 14px; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.plan-cell small { display: block; font-size: 10px; color: var(--muted); }
+
+/* 7-Point Checklist */
+.checklist-wrap { margin-bottom: 10px; }
+.checklist { display: flex; flex-direction: column; gap: 5px; }
+.chk-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 7px 9px; border-radius: 9px; background: var(--card-2); font-size: 11.5px;
+}
+.chk-ico { font-size: 12px; line-height: 1.3; flex-shrink: 0; }
+.chk-item strong { display: block; font-size: 11.5px; }
+.chk-item small { color: var(--muted); font-size: 10.5px; display: block; }
+.chk-item.pass { border-left: 3px solid var(--green); }
+.chk-item.fail { border-left: 3px solid var(--red); }
+.chk-item.warn { border-left: 3px solid var(--amber); }
+
+.global-strip {
+  font-size: 10.5px; color: var(--muted); text-align: center;
+  padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.03);
+  margin-bottom: 10px;
+}
+
 .big-btn {
-  width: 100%; border: none; border-radius: 13px; padding: 14px;
-  font-size: 15px; font-weight: 800; cursor: pointer;
-  background: var(--card-2); color: var(--muted);
+  width: 100%; border: none; border-radius: 12px; padding: 13px;
+  font-size: 14px; font-weight: 800; cursor: pointer; background: var(--card-2); color: var(--muted);
 }
 .big-btn.ready-buy { background: var(--green); color: #052e16; }
 .big-btn.ready-sell { background: var(--red); color: #fff; }
-.big-btn:disabled { cursor: not-allowed; opacity: 0.75; }
-.big-btn:active:not(:disabled) { transform: scale(0.98); }
-
-/* Chart */
-.chart-card { padding: 12px 13px; }
-.chart-box { height: 155px; }
-#trendChart { width: 100%; height: 100%; display: block; }
-
-/* Collapsible */
-.fold { padding: 0; overflow: hidden; }
-.fold summary {
-  list-style: none; display: flex; justify-content: space-between;
-  padding: 13px 15px; font-size: 13px; font-weight: 700; cursor: pointer;
+.big-btn:disabled { cursor: not-allowed; opacity: 0.72; }
+.ghost-link {
+  width: 100%; margin-top: 6px; border: none; background: transparent;
+  color: var(--muted); font-size: 11px; text-decoration: underline; cursor: pointer;
 }
-.fold summary::-webkit-details-marker { display: none; }
-.fold-body { padding: 0 15px 14px; display: flex; flex-direction: column; gap: 6px; }
-.eng-row {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  background: var(--card-2); border-radius: 10px; padding: 8px 11px; font-size: 12px;
+
+/* Active Trade Coach */
+.live-trade {
+  border-radius: var(--r); padding: 14px;
+  border: 2px solid rgba(56,189,248,0.5); background: linear-gradient(180deg, #162032, #111620);
 }
-.eng-row small { display: block; font-size: 10.5px; color: var(--muted); }
+.live-trade.win { border-color: var(--green); background: linear-gradient(180deg, rgba(34,197,94,0.16), #111620); }
+.live-trade.loss { border-color: var(--red); background: linear-gradient(180deg, rgba(244,63,94,0.16), #111620); }
+.lt-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.lt-badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: var(--blue-bg); color: var(--blue); }
+.live-trade.win .lt-badge { background: var(--green-bg); color: var(--green); }
+.live-trade.loss .lt-badge { background: var(--red-bg); color: var(--red); }
+.lt-title { font-size: 14.5px; font-weight: 800; margin-top: 7px; }
+.lt-desc { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+.lt-money { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.lt-money div { background: rgba(255,255,255,0.05); border-radius: 9px; padding: 8px 6px; text-align: center; }
+.lt-money span { display: block; font-size: 9.5px; color: var(--muted); }
+.lt-money strong { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lt-track { position: relative; height: 9px; border-radius: 99px; background: linear-gradient(90deg, rgba(244,63,94,0.45), rgba(255,255,255,0.12) 40%, rgba(34,197,94,0.45)); }
+.lt-entry { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,0.75); }
+.lt-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #0b0e14; transition: left 0.35s ease; }
+.lt-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin: 4px 0 9px; font-variant-numeric: tabular-nums; }
+.lt-manual { display: flex; gap: 6px; margin-bottom: 8px; }
+.lt-manual input { flex: 1; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 700; }
+.lt-btns { display: flex; gap: 6px; }
+.lt-btns button { flex: 1; border: none; border-radius: 9px; padding: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; background: var(--card-2); color: var(--text); }
+.lt-btns .exit-green { background: var(--green); color: #052e16; }
+.lt-btns .exit-red { background: var(--red); color: #fff; }
 
 /* Groww Form */
-.g-form { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.g-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
-.g-form input, .g-form select {
-  background: var(--bg); border: 1px solid var(--line); color: var(--text);
-  border-radius: 9px; padding: 9px 10px; font-size: 13px; font-weight: 700; width: 100%;
-}
+.g-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.g-form label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.g-form input, .g-form select { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 9px; padding: 8px 10px; font-size: 13px; font-weight: 700; width: 100%; }
+.gw-verdict { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card-2); font-size: 12px; line-height: 1.45; }
+.gw-verdict.ok { background: var(--green-bg); color: #dcfce7; }
+.gw-verdict.bad { background: var(--red-bg); color: #ffe4e6; }
 
-/* History Tab */
+/* History */
 .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.sum-box { background: var(--card-2); border-radius: 12px; padding: 13px; }
-.sum-box span { display: block; font-size: 10.5px; color: var(--muted); }
-.sum-box strong { display: block; font-size: 24px; font-weight: 900; margin: 2px 0; font-variant-numeric: tabular-nums; }
-.sum-box small { font-size: 11px; color: var(--muted); }
-.list-title { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 4px; }
-.h-card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; }
-.h-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.h-pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--card-2); color: var(--muted); }
+.sum-box { background: var(--card-2); border-radius: 11px; padding: 12px; }
+.sum-box span { display: block; font-size: 10px; color: var(--muted); }
+.sum-box strong { display: block; font-size: 22px; font-weight: 900; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.sum-box small { font-size: 10.5px; color: var(--muted); }
+.h-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+.h-top { display: flex; justify-content: space-between; align-items: center; }
+.h-pill { font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--card-2); color: var(--muted); }
 .h-pill.win { background: var(--green-bg); color: var(--green); }
 .h-pill.loss { background: var(--red-bg); color: var(--red); }
-.h-pill.open { background: rgba(56,189,248,0.16); color: #7dd3fc; }
-.h-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.h-pill.open { background: var(--blue-bg); color: var(--blue); }
+.h-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .h-nums span { display: block; font-size: 9.5px; color: var(--muted); }
-.empty { text-align: center; padding: 26px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--muted); font-size: 12.5px; }
+.empty { text-align: center; padding: 24px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 13px; color: var(--muted); font-size: 12px; }
 
-/* Bottom Nav (2 Clean Tabs) */
+/* Bottom Nav */
 .nav {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 480px;
+  width: 100%; max-width: 520px;
   height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: rgba(11, 14, 20, 0.96); backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
   display: grid; grid-template-columns: 1fr 1fr; z-index: 40;
 }
-.nav-btn {
-  border: none; background: transparent; color: var(--muted);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; font-size: 11.5px; font-weight: 700; cursor: pointer; position: relative;
-}
-.nav-btn .ico { font-size: 18px; line-height: 1; }
+.nav-btn { border: none; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; cursor: pointer; position: relative; }
+.nav-btn .ico { font-size: 17px; }
 .nav-btn.active { color: #fff; }
-.dot-badge {
-  position: absolute; top: 8px; right: 32%; min-width: 17px; height: 17px;
-  border-radius: 99px; background: var(--amber); color: #0b0e14;
-  font-size: 10px; font-weight: 800; font-style: normal;
-  display: flex; align-items: center; justify-content: center; padding: 0 4px;
-}
+.dot-badge { position: absolute; top: 8px; right: 33%; min-width: 16px; height: 16px; border-radius: 99px; background: var(--amber); color: #0b0e14; font-size: 9.5px; font-weight: 800; font-style: normal; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
 /* Modal */
-.modal-bg {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
-  z-index: 90; display: flex; align-items: flex-end; justify-content: center;
-}
-.modal-box {
-  width: 100%; max-width: 480px; max-height: 84vh; overflow-y: auto;
-  background: #111620; border-radius: 20px 20px 0 0; border-top: 1px solid var(--line);
-  padding: 16px 16px calc(26px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 10px;
-}
-.h-sec { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 12.5px; color: #cbd5e1; }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.74); backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.modal-box { width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; background: #111620; border-radius: 18px 18px 0 0; border-top: 1px solid var(--line); padding: 15px 15px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.h-sec { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 12px; color: #cbd5e1; }
 .h-sec h4 { color: #fff; font-size: 13px; margin-bottom: 5px; }
-.h-sec ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.h-sec ul { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; }
 .h-sec.warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
 
-/* Floating Cursor Tooltip */
-.hover-tip {
-  position: fixed; z-index: 200; pointer-events: none;
-  max-width: 260px; background: #f8fafc; color: #0b0e14;
-  padding: 8px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 600; line-height: 1.35;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.14s ease;
-}
+.hover-tip { position: fixed; z-index: 200; pointer-events: none; max-width: 260px; background: #f8fafc; color: #0b0e14; padding: 8px 10px; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 1.35; box-shadow: 0 10px 24px rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.14s; }
 .hover-tip.show { opacity: 1; }
-
-.toast {
-  position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%;
-  transform: translateX(-50%) translateY(14px);
-  background: #f3f6fb; color: #0b0e14; padding: 10px 16px; border-radius: 99px;
-  font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 150;
-  max-width: 92vw; text-align: center;
-}
+.toast { position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(14px); background: #f3f6fb; color: #0b0e14; padding: 9px 15px; border-radius: 99px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 150; max-width: 92vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 </style>
 </head>
 <body>
   <div class="app">
-    <!-- Simple Clean Header -->
+    <!-- Clean Header -->
     <header class="header">
-      <div class="brand" data-tip="Live Market Connection: Hara (Green) dot ka matlab real-time data aa raha hai.">
+      <div class="brand" data-tip="Hara dot = live official exchange data connected hai.">
         <span class="dot" id="liveDot"></span>
         <span class="brand-name">OptionPulse</span>
+        <span class="ver-pill">Research</span>
       </div>
       <div class="header-right">
-        <button id="soundBtn" class="icon-pill" data-tip="Sound Alert: Jab Stop-Loss, Target ya Exit Time poora ho, tab beep aur vibration alert bajega.">🔇</button>
-        <button id="helpBtn" class="icon-pill text" data-tip="Poora simple guide kholein — score aur buy/sell rules samajhne ke liye.">Madad ?</button>
+        <button id="soundBtn" class="icon-pill" data-tip="Alert Sound: Target ya Stop-Loss hit hone par awaaz aayegi.">🔇</button>
+        <button id="helpBtn" class="icon-pill text" data-tip="Asaan guide: App kaise research karta hai aur goal kaise set karein.">Guide ?</button>
       </div>
     </header>
 
     <main class="main">
-      <!-- ==================== TAB 1: ABHI KA SIGNAL ==================== -->
+      <!-- ==================== TAB 1: RESEARCH & SIGNAL ==================== -->
       <section id="tab-home" class="view active">
 
-        <!-- App Switcher: CoinDCX vs Groww -->
-        <div class="seg-bar" id="appSwitch" data-tip="Chunein ki aap kis app par test kar rahe hain: CoinDCX (Crypto live auto) ya Groww (NIFTY/MCX manual).">
+        <!-- App Mode Switch -->
+        <div class="seg-bar" id="appSwitch" data-tip="Chunein kis platform par paper trade test kar rahe hain.">
           <button class="seg active" data-app="coindcx">CoinDCX (Live)</button>
-          <button class="seg" data-app="groww">Groww (Manual)</button>
+          <button class="seg" data-app="groww">Groww (NSE/MCX)</button>
         </div>
 
-        <!-- ==================== ACTIVE LIVE TRADE CARD (Shows right on top!) ==================== -->
+        <!-- ACTIVE TRADE MONITOR (Auto-shows when a paper trade is open!) -->
         <div id="activeTradeBox"></div>
 
-        <!-- ==================== COINDCX SECTION ==================== -->
-        <div id="coindcxPane" class="stack">
+        <!-- ==================== STEP 1: GOAL & RISK PLANNER ==================== -->
+        <div class="card goal-card" data-tip="Sabse pehle apna budget, profit target, aur max loss limit batayein. App isi ke hisab se sahi paisa lagwaega.">
+          <div class="row-between" style="margin-bottom:8px">
+            <div>
+              <div class="label">1. Aapka Target &amp; Limit</div>
+              <div class="tiny">App sirf aapki limit ke andar hi trade batayega</div>
+            </div>
+            <div class="preset-mini" id="goalPresets">
+              <button data-p="safe">Safe</button>
+              <button data-p="bal" class="active">Normal</button>
+              <button data-p="swing">Swing</button>
+            </div>
+          </div>
 
-          <!-- Simple Coin + Time Row -->
+          <div class="goal-grid">
+            <label data-tip="Kul kitne rupaye lagane ke liye available hain.">
+              Kul Paisa (₹)
+              <input id="gCapital" type="number" min="500" step="500" value="5000" />
+            </label>
+            <label data-tip="Is trade mein aap kitna fayda (profit) kamana chahte hain.">
+              Kamana Hai (₹)
+              <input id="gTarget" type="number" min="50" step="50" value="300" />
+            </label>
+            <label data-tip="Agar trade ulta gaya toh zyada se zyada kitna nuksaan seh sakte hain.">
+              Max Haar (₹)
+              <input id="gMaxLoss" type="number" min="25" step="25" value="150" />
+            </label>
+          </div>
+
+          <div class="goal-hint" id="goalHint">Risk-Reward check ho raha hai...</div>
+        </div>
+
+        <!-- ==================== COINDCX LIVE RESEARCH ==================== -->
+        <div id="coindcxPane" class="stack">
+          <!-- Coin & Style Row -->
           <div class="picker-row">
-            <div class="chip-group" id="coinGroup" data-tip="Kaunsa coin dekhna hai? Sirf 4 sabse bade aur safe-volume options rakhe hain.">
+            <div class="chip-group" id="coinGroup" data-tip="Coin chunein — har coin par 1D, 4h, 1h, Futures & Global data check hota hai.">
               <button class="chip active" data-sym="BTCUSDT">BTC</button>
               <button class="chip" data-sym="ETHUSDT">ETH</button>
               <button class="chip" data-sym="SOLUSDT">SOL</button>
               <button class="chip" data-sym="PAXGUSDT">Gold</button>
             </div>
-            <div class="chip-group time" id="timeGroup" data-tip="Trade kitni der tak rakhna hai? 5 Min = jaldi exit, 15 Min = medium, 1 Hr = badi move.">
-              <button class="chip active" data-tf="5m">5 Min</button>
-              <button class="chip" data-tf="15m">15 Min</button>
-              <button class="chip" data-tf="1h">1 Hr</button>
+            <div class="chip-group" id="styleGroup" data-tip="Intraday = kuch ghante hold (1h/15m research). Swing = 1–5 din hold (1D/4h research). Koi 30-sec noise nahi!">
+              <button class="chip active" data-style="intraday">Intraday</button>
+              <button class="chip" data-style="swing">Swing</button>
             </div>
           </div>
 
-          <!-- MAIN BIG SIMPLE ANSWER CARD -->
-          <div class="card main-card wait" id="mainCard">
-            <div class="price-row">
-              <div data-tip="Ye abhi ka live market bhav (price) hai, CoinDCX reference ke liye INR mein.">
-                <div class="label" id="coinTitle">BTC · Abhi ka bhav</div>
-                <div class="big-price" id="livePrice">₹--</div>
+          <!-- FULL INTERACTIVE CHART (Zoom, Pan, Crosshair, Draw Trend Line!) -->
+          <div class="card chart-card" id="chartCard">
+            <div class="chart-toolbar">
+              <div class="ct-group" id="chartTfGroup" data-tip="Chart ka time badlein — 15m, 1h, 4h, ya 1D (ek candle = 1 din).">
+                <button class="ct-btn" data-ctf="15m">15m</button>
+                <button class="ct-btn active" data-ctf="1h">1h</button>
+                <button class="ct-btn" data-ctf="4h">4h</button>
+                <button class="ct-btn" data-ctf="1d">1D</button>
               </div>
-              <div class="live-tag" id="dayChange" data-tip="Pichhle 24 ghante mein ye coin kitna upar ya neeche gaya hai.">--%</div>
-            </div>
-
-            <!-- HUGE CLEAR VERDICT -->
-            <div class="verdict-box" id="verdictBox" data-tip="App ke 8 trend-line engines milkar ye seedha jawab dete hain: BUY (upar), SELL (neeche), ya RUKIYE.">
-              <div class="verdict-word" id="verdictWord">Check ho raha hai...</div>
-              <div class="verdict-sub" id="verdictSub">Live data load ho raha hai, 2 second rukiye.</div>
-            </div>
-
-            <!-- VISUAL POWER BAR (Crystal-clear Score explanation!) -->
-            <div class="power-wrap" data-tip="Score -100 se +100 tak hota hai. -40 ya neeche = SELL lagayein. -39 se +39 = RUKIYE (mat lagayein). +40 ya upar = BUY lagayein.">
-              <div class="power-head">
-                <span>Signal Power</span>
-                <strong id="powerText">0 / 100</strong>
-              </div>
-              <div class="power-track">
-                <div class="zone-sell"></div>
-                <div class="zone-wait"></div>
-                <div class="zone-buy"></div>
-                <div class="power-pin" id="powerPin" style="left:50%"></div>
-              </div>
-              <div class="power-labels">
-                <span class="red">SELL (-40 se -100)</span>
-                <span class="amber">RUKIYE</span>
-                <span class="green">BUY (+40 se +100)</span>
+              <div class="ct-group">
+                <button class="ct-btn active" id="modeLineBtn" data-tip="Simple line chart dekhein.">Line</button>
+                <button class="ct-btn" id="modeCandleBtn" data-tip="Candlestick chart dekhein (high/low wicks ke saath).">Candle</button>
               </div>
             </div>
 
-            <!-- MONEY INPUT & EXACT ₹ RESULT -->
-            <div class="money-box">
-              <div class="money-top">
-                <span class="label" data-tip="Yahan woh rupaye daalein jitne aap paper test mein lagana chahte hain.">Kitne ₹ lagane hain?</span>
-                <div class="amt-pills" id="amtPills">
-                  <button data-amt="500">₹500</button>
-                  <button data-amt="1000">₹1K</button>
-                  <button data-amt="5000">₹5K</button>
-                  <button data-amt="10000">₹10K</button>
-                </div>
-              </div>
-              <div class="money-inp-row">
-                <div class="inp-box" data-tip="Apni marzi se koi bhi rupaye type karein — app yaad rakhega.">
-                  <span>₹</span>
-                  <input id="investInput" type="number" min="100" step="100" value="5000" />
-                </div>
-                <select id="levSelect" class="lev-sel" data-tip="Leverage: 1x = normal (safe). 2x/5x = zyada profit aur zyada loss ka risk (beginner ke liye 1x best hai).">
-                  <option value="1">1x (Safe)</option>
-                  <option value="2">2x</option>
-                  <option value="5">5x</option>
-                </select>
-              </div>
+            <div class="chart-readout" id="chartReadout">
+              <strong id="crCoin">BTC</strong> · <span id="crPrice">₹--</span> · <span id="crMeta">Chart par drag/hover karke koi bhi price dekhein</span>
+            </div>
 
-              <div class="money-result">
-                <div class="mr-cell win" data-tip="Agar price Target tak pahunch jaye, toh fee kaat kar aapko itna profit milega.">
-                  <span>Target hit par milega</span>
-                  <strong id="estWinAmt">+₹--</strong>
-                  <small id="estWinTot">Total: --</small>
-                </div>
-                <div class="mr-cell loss" data-tip="Agar price Stop-Loss tak gir jaye, toh itna loss hoga — iske baad turant exit karein.">
-                  <span>Stop-Loss par jayega</span>
-                  <strong id="estLossAmt">-₹--</strong>
-                  <small id="estLossTot">Bachega: --</small>
-                </div>
+            <div class="chart-wrap" id="chartWrap">
+              <canvas id="interactiveChart"></canvas>
+            </div>
+
+            <div class="chart-controls">
+              <div class="ct-group">
+                <button class="ct-btn" id="zoomInBtn" data-tip="Zoom In — candles paas se dekhein.">+</button>
+                <button class="ct-btn" id="zoomOutBtn" data-tip="Zoom Out — lamba itihaas dekhein.">−</button>
+                <button class="ct-btn" id="resetViewBtn" data-tip="Chart ko wapas latest live price par layein.">Latest</button>
+              </div>
+              <div class="ct-group">
+                <button class="ct-btn" id="drawLineBtn" data-tip="Apni khud ki Trend Line banayein: dabaiye, fir chart par 2 points tap karein.">✏️ Line</button>
+                <button class="ct-btn" id="clearLinesBtn" data-tip="Aapki banayi hui saari lines mita dein.">Clear</button>
+                <button class="ct-btn" id="expandChartBtn" data-tip="Chart ko bada karke dekhein.">⤢</button>
               </div>
             </div>
 
-            <!-- CLEAR EXIT TIME & PRICES -->
-            <div class="timing-row">
-              <div class="t-cell" data-tip="Is waqt tak trade khula rakhna hai. Agar tab tak Target/SL nahi aaya, toh exit kar dein.">
-                <span>Max Exit Time</span>
-                <strong id="estExitTime">--</strong>
+            <div class="chart-legend">
+              <span><i style="background:#f8fafc"></i>Price</span>
+              <span><i style="background:#22c55e"></i>Support</span>
+              <span><i style="background:#f43f5e"></i>Resistance</span>
+              <span><i style="background:#38bdf8"></i>Supertrend</span>
+              <span><i style="background:#f59e0b"></i>Aapki Line</span>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 2: RESEARCH VERDICT CARD ==================== -->
+          <div class="card verdict-card wait" id="verdictCard">
+            <div class="row-between">
+              <div class="label">2. Poora Market Research Result</div>
+              <button id="reResearchBtn" class="mini-btn" data-tip="Saare timeframes, global market cap, futures aur options dobara scan karein.">↻ Dobara Check</button>
+            </div>
+
+            <div class="scan-progress" id="scanProgress" style="display:none">
+              <div class="sp-bar"><div class="sp-fill" id="spFill"></div></div>
+              <span id="spText">Checking...</span>
+            </div>
+
+            <div class="v-banner" id="vBanner">
+              <div class="v-title" id="vTitle">Research chal rahi hai...</div>
+              <div class="v-sub" id="vSub">1D, 4h, 1h structure, Support/Resistance &amp; global sentiment check ho raha hai.</div>
+            </div>
+
+            <!-- EXACT PLAN (Shown clearly with real fee-adjusted math!) -->
+            <div class="plan-box">
+              <div class="plan-cell" data-tip="Aapki max loss limit ko bachate hue app ne itna paisa lagane ki salah di hai.">
+                <span>Sahi Invest (₹)</span>
+                <strong id="pInvest">₹--</strong>
+                <small id="pInvestNote">--</small>
               </div>
-              <div class="t-cell" data-tip="Agar trade is price tak ulat jaye, toh aur loss rokne ke liye turant exit karein.">
+              <div class="plan-cell" data-tip="Real Support/Resistance ke hisab se safe Target price.">
+                <span>Target Price</span>
+                <strong class="green" id="pTarget">--</strong>
+                <small id="pTargetGain">--</small>
+              </div>
+              <div class="plan-cell" data-tip="Real structure ke bahar safe Stop-Loss price — noisy wick se baar-baar nahi katega.">
                 <span>Stop-Loss</span>
-                <strong class="red" id="slPrice">--</strong>
+                <strong class="red" id="pSL">--</strong>
+                <small id="pSLRisk">--</small>
               </div>
-              <div class="t-cell" data-tip="Is price par aate hi profit book karke nikal jayein.">
-                <span>Target Exit</span>
-                <strong class="green" id="winPrice">--</strong>
+              <div class="plan-cell" data-tip="Expected realistic hold samay — 30 second ka game nahi!">
+                <span>Expected Hold</span>
+                <strong id="pHold">--</strong>
+                <small id="pFeeNote">--</small>
               </div>
             </div>
 
-            <!-- SIMPLE 1-TAP ACTION BUTTON -->
-            <button id="startTradeBtn" class="big-btn" disabled data-tip="Is button ko dabate hi aapka paper trade (bina asli paisa) shuru hoga. Upar live card batayega ki kitna badha aur kab nikalna hai.">
-              Abhi Rukiye (Clear Signal Nahi Hai)
+            <!-- 7-POINT RESEARCH CHECKLIST (Transparent!) -->
+            <div class="checklist-wrap">
+              <div class="row-between" style="margin-bottom:6px">
+                <span class="label">Research Checklist</span>
+                <strong class="tiny" id="checkCount">0 / 7 Passed</strong>
+              </div>
+              <div class="checklist" id="checklist"></div>
+            </div>
+
+            <!-- GLOBAL CONTEXT BAR -->
+            <div class="global-strip" id="globalStrip" data-tip="Global crypto market cap 24h change, BTC dominance, aur 7-day Fear & Greed trend.">
+              Global data loading...
+            </div>
+
+            <!-- PATIENT ACTION BUTTON -->
+            <button id="takeTradeBtn" class="big-btn" disabled data-tip="Jab poora research PASS ho tabhi ye button Green/Red hota hai. Click karke paper trade start karein.">
+              Abhi Wait Karein — Research Complete Nahi
+            </button>
+            <button id="overrideBtn" class="ghost-link" style="display:none" data-tip="Sirf paper practice ke liye: bina research gate pass hue bhi test kar sakte hain.">
+              (Practice ke liye force paper trade start karein)
             </button>
           </div>
-
-          <!-- SIMPLE TREND LINE CHART -->
-          <div class="card chart-card" data-tip="Line chart aur trend line: Hari (green) line = Upar ka trend, Laal (red) line = Neeche ka trend. Dashed lines SL aur Target dikhati hain.">
-            <div class="row-between" style="margin-bottom:6px">
-              <span class="label" id="chartLabel">Trend Line Chart (5 Min)</span>
-              <span class="muted" id="lastSync">--:--</span>
-            </div>
-            <div class="chart-box">
-              <canvas id="trendChart"></canvas>
-            </div>
-          </div>
-
-          <!-- COLLAPSIBLE: WHY THIS SIGNAL (Hidden by default for beginners!) -->
-          <details class="card fold">
-            <summary data-tip="Ye dabakar dekh sakte hain ki kaun-kaun se trend engines BUY ya SELL bol rahe hain.">
-              <span>Andar ki baat: Kaunse engines kya bol rahe?</span>
-              <span>▾</span>
-            </summary>
-            <div class="fold-body" id="engineList"></div>
-          </details>
         </div>
 
-        <!-- ==================== GROWW SECTION (SUPER SIMPLE) ==================== -->
+        <!-- ==================== GROWW GOAL PLANNER ==================== -->
         <div id="growwPane" class="stack" style="display:none">
-          <div class="card main-card wait">
-            <div class="label">Groww Paper Trade Coach</div>
-            <div class="verdict-word" style="font-size:19px;margin:4px 0 6px">Groww Setup Check Karein</div>
-            <div class="muted" style="margin-bottom:12px">
-              Apne Groww app se buy price aur ₹ daalein — app batayega <strong>kitna badha</strong>, <strong>Stop-Loss kab hit hoga</strong>, aur <strong>kab nikalna hai</strong>.
+          <div class="card">
+            <div class="label">Groww · Goal-Based Option Planner</div>
+            <div class="tiny" style="margin:3px 0 12px">
+              Aapke upar set kiye <strong>Kul Paisa, Kamana Hai, aur Max Haar</strong> ke hisab se safe Lot aur Target/SL batayega.
             </div>
 
             <div class="g-form">
-              <label data-tip="Groww mein kaunsa option test kar rahe hain (NIFTY, BANKNIFTY, ya MCX Gold/Crude).">
+              <label data-tip="Kaunsa NSE/MCX market hai.">
                 Market
                 <select id="gwMarket">
                   <option value="NIFTY">NIFTY (Lot 75)</option>
                   <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
+                  <option value="FINNIFTY">FINNIFTY (Lot 65)</option>
                   <option value="MCX_GOLD">MCX Gold (Lot 10)</option>
                   <option value="MCX_CRUDE">MCX Crude (Lot 100)</option>
                 </select>
               </label>
-              <label data-tip="Option ka naam, jaise 24500 CE (upar ke liye) ya 24500 PE (neeche ke liye).">
-                Strike Naam
+              <label data-tip="Option strike ka naam jaise 24500 CE ya 24500 PE.">
+                Strike
                 <input id="gwStrike" type="text" value="24500 CE" />
               </label>
-              <label data-tip="Groww par aapne kis bhav (premium) par 1 option buy kiya hai.">
-                Buy Bhav (₹)
-                <input id="gwBuy" type="number" step="0.5" value="120" />
+              <label data-tip="Groww app par abhi option ka live premium price (₹).">
+                Option Bhav (₹)
+                <input id="gwPrice" type="number" step="0.5" value="120" />
               </label>
-              <label data-tip="Kitne lot buy kiye hain (beginner ke liye 1 lot best hai).">
-                Kitne Lot?
-                <input id="gwLots" type="number" min="1" value="1" />
-              </label>
-              <label data-tip="Maximum kitni der tak is trade ko rakhna hai.">
-                Max Time
-                <select id="gwTime">
-                  <option value="15">15 Min</option>
-                  <option value="30" selected>30 Min</option>
-                  <option value="60">1 Ghanta</option>
-                </select>
-              </label>
-              <label data-tip="Target aur Stop-Loss kitna rakhna hai.">
-                Risk Plan
-                <select id="gwRisk">
-                  <option value="0.20,0.35">Safe (-20% / +35%)</option>
-                  <option value="0.25,0.45" selected>Normal (-25% / +45%)</option>
+              <label data-tip="Trade kitni der tak rakhne ka plan hai.">
+                Plan Type
+                <select id="gwStyle">
+                  <option value="intraday">Intraday (1–5 Hr)</option>
+                  <option value="swing">Swing (1–3 Din)</option>
                 </select>
               </label>
             </div>
 
-            <div class="money-result" style="margin:12px 0">
-              <div class="mr-cell">
-                <span>Total Lagaya</span>
-                <strong id="gwCost">₹9,000</strong>
-                <small id="gwUnits">75 qty</small>
-              </div>
-              <div class="mr-cell win">
-                <span>Target par</span>
-                <strong id="gwWin">+₹4,050</strong>
-                <small id="gwWinPx">₹174</small>
-              </div>
-              <div class="mr-cell loss">
-                <span>SL par</span>
-                <strong id="gwLoss">-₹2,250</strong>
-                <small id="gwSlPx">₹90</small>
-              </div>
+            <div class="gw-verdict" id="gwVerdict">Check ho raha hai...</div>
+
+            <div class="plan-box" style="margin-top:10px">
+              <div class="plan-cell"><span>Safe Lots</span><strong id="gwLots">--</strong><small id="gwCost">--</small></div>
+              <div class="plan-cell"><span>Target Premium</span><strong class="green" id="gwTgt">--</strong><small id="gwTgtMove">--</small></div>
+              <div class="plan-cell"><span>SL Premium</span><strong class="red" id="gwSL">--</strong><small id="gwSLMove">--</small></div>
+              <div class="plan-cell"><span>Gold Ref (MCX)</span><strong id="gwGold">--</strong><small>Global spot</small></div>
             </div>
 
-            <button id="startGrowwBtn" class="big-btn ready-buy" data-tip="Groww paper trade start karega — upar live card mein current price daalte hi app batayega hold karein ya exit.">
+            <button id="startGrowwBtn" class="big-btn ready-buy" style="margin-top:12px" data-tip="Groww paper trade monitor start karega — live price update karke hold/exit jaanein.">
               Groww Paper Trade Start Karein
             </button>
-          </div>
-
-          <div class="card" data-tip="Ye international Gold ka live ₹/10g reference hai (MCX se thoda alag ho sakta hai bina duty/GST ke).">
-            <div class="row-between">
-              <div>
-                <div class="label">Live Gold Bhav (Approx MCX)</div>
-                <strong style="font-size:18px" id="goldRef">₹-- / 10g</strong>
-              </div>
-              <span class="live-tag" id="goldRefChg">--%</span>
-            </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: MERA HISAB (SIMPLE RESULTS) ==================== -->
+      <!-- ==================== TAB 2: MERA HISAB ==================== -->
       <section id="tab-hisab" class="view">
         <div class="card">
           <div class="row-between" style="margin-bottom:12px">
             <div>
               <div class="label">Mera Paper Test Hisab</div>
-              <div class="muted">Asli live price se auto check (0.10% fee kaat kar)</div>
+              <div class="tiny">Fee kaat kar asli live result</div>
             </div>
-            <button id="resetBtn" class="icon-pill text red" data-tip="Purane saare paper trades delete karke naye sire se test shuru karein.">Clear</button>
+            <button id="clearBtn" class="icon-pill text red" data-tip="Purane saare trades delete karein.">Clear</button>
           </div>
 
           <div class="summary-grid">
-            <div class="sum-box" data-tip="Saare band hue trades mein se kitne % profit mein band hue.">
-              <span>Sahi Trades (%)</span>
-              <strong id="sumWinRate">--%</strong>
-              <small id="sumCount">0 Jeet · 0 Haar</small>
+            <div class="sum-box" data-tip="Band hue trades mein kitne % profit mein band hue.">
+              <span>Sahi Trades</span>
+              <strong id="sumWR">--%</strong>
+              <small id="sumWL">0 Jeet · 0 Haar</small>
             </div>
-            <div class="sum-box" data-tip="Total kitne rupaye ka fayda (+) ya nuksaan (-) hua paper trading mein.">
-              <span>Total Fayda / Nuksaan</span>
-              <strong id="sumNetINR">₹0</strong>
-              <small id="sumStatus">Abhi test chal raha hai</small>
+            <div class="sum-box" data-tip="Total paper profit (+) ya loss (-) in ₹.">
+              <span>Total ₹ Result</span>
+              <strong id="sumINR">₹0</strong>
+              <small id="sumNote">Test jaari rakhein</small>
             </div>
           </div>
         </div>
 
-        <div class="list-title">Saare Trades</div>
-        <div id="historyList" class="stack">
-          <div class="empty">Abhi koi trade nahi liya.<br /><strong>Signal</strong> tab par jaakar jab BUY ya SELL dikhe tab button dabayein.</div>
+        <div class="label" style="padding:0 4px">Trade History</div>
+        <div id="histList" class="stack">
+          <div class="empty">Abhi koi trade nahi liya.<br />Jab research poora <strong>PASS</strong> ho, tab hi trade start karein.</div>
         </div>
       </section>
     </main>
 
-    <!-- Ultra-Simple 2-Tab Bottom Bar -->
+    <!-- 2 Clean Bottom Tabs -->
     <nav class="nav">
-      <button class="nav-btn active" data-tab="tab-home" data-tip="Live signal, kitne ₹ lagane hain aur active trade yahan dikhega.">
-        <span class="ico">⚡</span>
-        <span>Abhi Ka Signal</span>
+      <button class="nav-btn active" data-tab="tab-home">
+        <span class="ico">📊</span>
+        <span>Research &amp; Chart</span>
       </button>
-      <button class="nav-btn" data-tab="tab-hisab" data-tip="Aapke saare purane aur chalte trades ka poora ₹ hisab yahan dikhega.">
+      <button class="nav-btn" data-tab="tab-hisab">
         <span class="ico">₹</span>
         <span>Mera Hisab</span>
-        <i class="dot-badge" id="openCountBadge" style="display:none">0</i>
+        <i class="dot-badge" id="openBadge" style="display:none">0</i>
       </button>
     </nav>
   </div>
 
-  <!-- SIMPLE BEGINNER HELP MODAL -->
+  <!-- HELP MODAL -->
   <div id="helpModal" class="modal-bg" style="display:none">
     <div class="modal-box">
-      <div class="row-between" style="margin-bottom:8px">
-        <strong style="font-size:15px">Beginner Guide (Asaan Bhasha)</strong>
-        <button id="closeHelpBtn" class="icon-pill text">Band Karein</button>
+      <div class="row-between">
+        <strong style="font-size:15px">Asaan Guide (Research System)</strong>
+        <button id="closeHelpBtn" class="icon-pill text">Band</button>
       </div>
-
       <div class="h-sec">
-        <h4>1. Kitne Score par lagana hai?</h4>
-        <p><strong class="green">+40 se +100:</strong> <strong>BUY</strong> lagayein (market upar jaane ka chance).</p>
-        <p><strong class="red">-40 se -100:</strong> <strong>SELL</strong> lagayein (market neeche jaane ka chance).</p>
-        <p><strong class="amber">-39 se +39:</strong> <strong>RUKIYE</strong> — abhi paisa <strong>MAT</strong> lagayein!</p>
-      </div>
-
-      <div class="h-sec">
-        <h4>2. Trade lagane ke baad kya karein?</h4>
-        <p><strong>Paper BUY/SELL Karein</strong> dabate hi upar ek live card aayega jo dikhayega:</p>
+        <h4>Ye v5 pehle se alag aur samajhdar kyun hai?</h4>
         <ul>
-          <li>Aapne <strong>kitna lagaya</strong> aur abhi <strong>kitna badha/ghata (₹)</strong>.</li>
-          <li><strong>Max Exit Time countdown</strong> — kab tak rakhna hai.</li>
-          <li><strong>Stop-Loss hit</strong> = turant loss rok kar exit.</li>
-          <li><strong>Target hit</strong> = profit book karke exit.</li>
+          <li><strong>No 30-second flip-flop:</strong> Ab signal sirf <strong>confirmed closed candles</strong> (15m/1h/4h/1D) par banta hai — chhoti wick dekh kar har minute nahi badalta.</li>
+          <li><strong>Goal &amp; Loss Limit pehle:</strong> Aap batate hain kitna kamana hai aur kitna haar sakte hain — app khud calculate karta hai ki <strong>kitna paisa lagana safe hai</strong>.</li>
+          <li><strong>7-Point Research Gate:</strong> Jab tak <strong>kam se kam 6 checks</strong> pass na hon aur real <strong>Support/Resistance</strong> ke beech target ke liye jagah na ho, app honestly <strong>WAIT</strong> bolega.</li>
+          <li><strong>Fee-Safety Check:</strong> ₹12 profit / ₹5 fee jaise bekar trades ko app block kar deta hai.</li>
         </ul>
       </div>
-
       <div class="h-sec">
-        <h4>3. Trend pakadne ke liye kaunse engines hain?</h4>
-        <p>App andar 8 checks karta hai: <strong>Trend-Line Angle (Linear Regression), Supertrend Line, MACD, 1h Big Trend, Order Flow, Order Book, Futures Crowd Data,</strong> aur <strong>Options PCR (BTC/ETH)</strong>.</p>
+        <h4>Chart kaise chalayein?</h4>
+        <ul>
+          <li><strong>Zoom:</strong> <code>+</code> / <code>−</code> button, mouse wheel, ya 2 fingers se pinch karein.</li>
+          <li><strong>Aage-Peeche (Pan):</strong> Chart ko left/right drag karein.</li>
+          <li><strong>Khud ki Trend Line:</strong> <code>✏️ Line</code> dabayein, fir chart par 2 jagah tap/click karein.</li>
+          <li><strong>Price Dekhein:</strong> Mouse hover ya finger touch karne par us candle ka exact time aur ₹ price dikhega.</li>
+        </ul>
       </div>
-
       <div class="h-sec warn">
-        <h4>⚠️ Zaroori Sach</h4>
-        <p>Koi bhi software market ko 90% pakka predict nahi kar sakta. Asli paisa lagane se pehle <strong>Mera Hisab</strong> mein kam se kam <strong>30–50 paper trades</strong> ka result dekh kar hi faisla lein.</p>
+        <h4>⚠️ Imandaar Baat</h4>
+        <p>Market mein 100% ya 90% guarantee kisi software ke paas nahi hoti. Pehle <strong>Mera Hisab</strong> mein 25–50 research-based paper trades ka asli result zaroor dekhein.</p>
       </div>
     </div>
   </div>
 
-  <!-- Floating Hover Tooltip (Desktop) -->
   <div id="hoverTip" class="hover-tip"></div>
-  <!-- Toast (Alerts & Mobile info) -->
   <div id="toast" class="toast"></div>
-
   <script>
-/* OptionPulse v4 — Ultra-Simple Beginner Guide with Trend-Line Engines, Exact Exit Timer & Hover Tooltips
- * Official free CORS public APIs (zero key):
- *   Binance Spot + WS, Binance 1h Trend, Binance Futures, Delta Exchange India, Deribit, Open ER USD/INR.
- * Trend-Line Engines:
- *   1. Linear Regression Trend Line (slope + R^2 fit)
- *   2. Supertrend Line (ATR 10, mult 2.5)
- *   3. MACD (12/26/9) momentum cross
- *   4. 1h Big Trend Alignment
- *   5. Spot Aggressive Buyer/Seller Flow
- *   6. Top-20 Order Book Imbalance
- *   7. Futures Crowd Positioning (Funding + Long/Short + Taker)
- *   8. Dual Options PCR (Delta India + Deribit for BTC/ETH)
+/* OptionPulse v5 — Patient Goal-Based Market Research & Full Interactive Chart
+ * NO 30-second flip-flop noise! Uses closed candles, 15m/1h/4h/1D structure, Support/Resistance room,
+ * CoinGecko Global Market Health, 7-day Fear & Greed trend, Binance Futures, Delta India & Deribit PCR.
  */
 (() => {
   'use strict';
 
-  const TRADES_KEY = 'optionpulse_trades_v4';
-  const PREFS_KEY = 'optionpulse_prefs_v4';
-  const FEE_PCT = 0.001; // 0.10% conservative fee/slippage round-trip
-  const SIGNAL_LINE = 40; // >= +40 = BUY, <= -40 = SELL, else RUKIYE
+  const TRADES_KEY = 'optionpulse_trades_v5';
+  const PREFS_KEY = 'optionpulse_prefs_v5';
+  const LINES_KEY = 'optionpulse_lines_v5';
+  const FEE_PCT = 0.001; // 0.10% round-trip fee buffer
 
   const COINS = {
-    BTCUSDT: { short: 'BTC', name: 'Bitcoin', opt: 'BTC', fut: true, dec: 0 },
-    ETHUSDT: { short: 'ETH', name: 'Ethereum', opt: 'ETH', fut: true, dec: 1 },
-    SOLUSDT: { short: 'SOL', name: 'Solana', opt: null, fut: true, dec: 2 },
-    PAXGUSDT: { short: 'Gold', name: 'Gold (PAXG)', opt: null, fut: false, dec: 1 },
+    BTCUSDT: { short: 'BTC', name: 'Bitcoin', opt: 'BTC', fut: true },
+    ETHUSDT: { short: 'ETH', name: 'Ethereum', opt: 'ETH', fut: true },
+    SOLUSDT: { short: 'SOL', name: 'Solana', opt: null, fut: true },
+    PAXGUSDT: { short: 'Gold', name: 'Gold (PAXG)', opt: null, fut: false },
   };
-
   const GROWW_LOTS = {
     NIFTY: { name: 'NIFTY', lot: 75 },
     BANKNIFTY: { name: 'BANKNIFTY', lot: 30 },
+    FINNIFTY: { name: 'FINNIFTY', lot: 65 },
     MCX_GOLD: { name: 'MCX Gold', lot: 10 },
     MCX_CRUDE: { name: 'MCX Crude', lot: 100 },
   };
 
-  const TF_MAX_MIN = { '5m': 10, '15m': 30, '1h': 90 }; // Max hold timer window!
-
   const state = {
     app: 'coindcx',
     sym: 'BTCUSDT',
-    tf: '5m',
-    invest: 5000,
-    lev: 1,
+    style: 'intraday', // intraday | swing
+    chartTf: '1h',     // 15m | 1h | 4h | 1d
+    chartMode: 'line', // line | candle
+    capital: 5000,
+    targetINR: 300,
+    maxLossINR: 150,
     sound: false,
     usdInr: 92.6,
+    global: null,      // { mcapChg24h, btcDom }
+    fng7: null,        // [today, yday, ..., 7d ago]
     prices: {},
     tickers: {},
-    candles: [],
-    sig: null,
-    fut: {},
-    optPCR: {}, // { BTC: { delta, deribit, ts } }
+    chartCandles: [],
+    data: {},          // { [sym]: { c15, c1h, c4h, c1d, depth, fut, pcr, ts } }
+    research: null,
     trades: [],
+    // Chart viewport & interaction
+    viewCount: 55,     // visible candles
+    viewOffset: 0,     // offset from right (0 = latest)
+    hoverIdx: null,
+    drawMode: false,
+    drawStart: null,   // { time, price }
+    userLines: {},     // { 'BTCUSDT_1h': [{ t1, p1, t2, p2 }] }
     ws: null,
     wsSym: null,
-    wsRetry: null,
+    wsTimer: null,
     toastTimer: null,
   };
 
@@ -734,13 +657,10 @@ html, body {
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function toast(msg, ms = 2600) {
-    const el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
-
   function beep(kind) {
     if (!state.sound) return;
     try {
@@ -748,8 +668,8 @@ html, body {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.connect(g); g.connect(ctx.destination);
-      o.frequency.value = kind === 'win' ? 880 : kind === 'loss' ? 300 : 560;
-      g.gain.value = 0.08; o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 220);
+      o.frequency.value = kind === 'win' ? 880 : 300; g.gain.value = 0.08;
+      o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 220);
     } catch {}
   }
 
@@ -762,630 +682,819 @@ html, body {
     const d = Math.abs(v) < 100 ? 1 : 0;
     return (v >= 0 ? '+₹' : '-₹') + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
-  function fmtCoinINR(usd) {
+  function fmtPx(usd) {
     if (!Number.isFinite(usd)) return '--';
     const inr = usd * state.usdInr;
-    return '₹' + inr.toLocaleString('en-IN', { minimumFractionDigits: inr > 2000 ? 0 : 1, maximumFractionDigits: inr > 2000 ? 0 : 1 });
+    return '₹' + inr.toLocaleString('en-IN', { minimumFractionDigits: inr > 5000 ? 0 : 1, maximumFractionDigits: inr > 5000 ? 0 : 1 });
   }
-  function fmtLeft(ms) {
-    if (ms <= 0) return '00:00 (Time Up!)';
-    const s = Math.floor(ms / 1000);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m baki`;
-    return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')} baki`;
+  function fmtDate(ts, tf) {
+    const d = new Date(ts);
+    if (tf === '1d') return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
   }
-  function fmtClock(ts) {
-    return new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+  function fmtElapsed(ms) {
+    const m = Math.floor(Math.max(0, ms) / 60000);
+    const h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (d > 0) return `${d}d ${h % 24}h`;
+    if (h > 0) return `${h}h ${m % 60}m`;
+    return `${m}m`;
   }
 
-  function loadAll() {
+  function loadStorage() {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
       if (p.app === 'coindcx' || p.app === 'groww') state.app = p.app;
       if (COINS[p.sym]) state.sym = p.sym;
-      if (TF_MAX_MIN[p.tf]) state.tf = p.tf;
-      if (+p.invest >= 100) state.invest = +p.invest;
-      if ([1, 2, 5].includes(+p.lev)) state.lev = +p.lev;
+      if (p.style === 'intraday' || p.style === 'swing') state.style = p.style;
+      if (['15m', '1h', '4h', '1d'].includes(p.chartTf)) state.chartTf = p.chartTf;
+      if (p.chartMode === 'line' || p.chartMode === 'candle') state.chartMode = p.chartMode;
+      if (+p.capital >= 500) state.capital = +p.capital;
+      if (+p.targetINR >= 50) state.targetINR = +p.targetINR;
+      if (+p.maxLossINR >= 25) state.maxLossINR = +p.maxLossINR;
       if (typeof p.sound === 'boolean') state.sound = p.sound;
     } catch {}
-    try {
-      const t = JSON.parse(localStorage.getItem(TRADES_KEY) || '[]');
-      state.trades = Array.isArray(t) ? t : [];
-    } catch { state.trades = []; }
+    try { state.trades = JSON.parse(localStorage.getItem(TRADES_KEY) || '[]') || []; } catch { state.trades = []; }
+    try { state.userLines = JSON.parse(localStorage.getItem(LINES_KEY) || '{}') || {}; } catch { state.userLines = {}; }
   }
   function savePrefs() {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({
-        app: state.app, sym: state.sym, tf: state.tf,
-        invest: state.invest, lev: state.lev, sound: state.sound,
+        app: state.app, sym: state.sym, style: state.style, chartTf: state.chartTf,
+        chartMode: state.chartMode, capital: state.capital, targetINR: state.targetINR,
+        maxLossINR: state.maxLossINR, sound: state.sound,
       }));
     } catch {}
   }
   function saveTrades() { try { localStorage.setItem(TRADES_KEY, JSON.stringify(state.trades)); } catch {} }
+  function saveLines() { try { localStorage.setItem(LINES_KEY, JSON.stringify(state.userLines)); } catch {} }
 
-  // ==================== TREND-LINE MATH ENGINES ====================
-  function ema(arr, period) {
+  // ==================== TECHNICAL MATH (CLOSED CANDLES) ====================
+  function ema(arr, p) {
     const out = new Array(arr.length).fill(null);
-    if (arr.length < period) return out;
-    const k = 2 / (period + 1);
-    let prev = arr.slice(0, period).reduce((a, b) => a + b, 0) / period;
-    out[period - 1] = prev;
-    for (let i = period; i < arr.length; i++) { prev = arr[i] * k + prev * (1 - k); out[i] = prev; }
+    if (arr.length < p) return out;
+    const k = 2 / (p + 1);
+    let prev = arr.slice(0, p).reduce((a, b) => a + b, 0) / p;
+    out[p - 1] = prev;
+    for (let i = p; i < arr.length; i++) { prev = arr[i] * k + prev * (1 - k); out[i] = prev; }
     return out;
   }
-
-  function atr(candles, period = 10) {
+  function atrArr(candles, p = 14) {
     const out = new Array(candles.length).fill(0);
-    if (candles.length <= period) return out;
+    if (candles.length <= p) return out;
     const tr = [0];
     for (let i = 1; i < candles.length; i++) {
-      const c = candles[i], p = candles[i - 1];
-      tr.push(Math.max(c.h - c.l, Math.abs(c.h - p.c), Math.abs(c.l - p.c)));
+      const c = candles[i], prev = candles[i - 1];
+      tr.push(Math.max(c.h - c.l, Math.abs(c.h - prev.c), Math.abs(c.l - prev.c)));
     }
-    let a = tr.slice(1, period + 1).reduce((s, x) => s + x, 0) / period;
-    out[period] = a;
-    for (let i = period + 1; i < candles.length; i++) { a = (a * (period - 1) + tr[i]) / period; out[i] = a; }
+    let a = tr.slice(1, p + 1).reduce((s, x) => s + x, 0) / p;
+    out[p] = a;
+    for (let i = p + 1; i < candles.length; i++) { a = (a * (p - 1) + tr[i]) / p; out[i] = a; }
     return out;
   }
-
-  // Supertrend (ATR 10, mult 2.5) — catches the clean trend line!
-  function supertrend(candles, period = 10, mult = 2.5) {
-    const a = atr(candles, period);
+  function supertrend(candles, period = 10, mult = 2.8) {
+    const a = atrArr(candles, period);
     const line = new Array(candles.length).fill(null);
-    const dir = new Array(candles.length).fill(0); // +1 up (green), -1 down (red)
-    let upper = 0, lower = 0, curDir = 1;
-
+    const dir = new Array(candles.length).fill(0);
+    let up = 0, lo = 0, cur = 1;
     for (let i = period; i < candles.length; i++) {
       const hl2 = (candles[i].h + candles[i].l) / 2;
-      const bu = hl2 + mult * a[i];
-      const bl = hl2 - mult * a[i];
-      if (i === period) {
-        upper = bu; lower = bl; curDir = candles[i].c >= hl2 ? 1 : -1;
-      } else {
+      const bu = hl2 + mult * a[i], bl = hl2 - mult * a[i];
+      if (i === period) { up = bu; lo = bl; cur = candles[i].c >= hl2 ? 1 : -1; }
+      else {
         const pc = candles[i - 1].c;
-        upper = (bu < upper || pc > upper) ? bu : upper;
-        lower = (bl > lower || pc < lower) ? bl : lower;
-        if (curDir === -1 && candles[i].c > upper) curDir = 1;
-        else if (curDir === 1 && candles[i].c < lower) curDir = -1;
+        up = (bu < up || pc > up) ? bu : up;
+        lo = (bl > lo || pc < lo) ? bl : lo;
+        if (cur === -1 && candles[i].c > up) cur = 1;
+        else if (cur === 1 && candles[i].c < lo) cur = -1;
       }
-      dir[i] = curDir;
-      line[i] = curDir === 1 ? lower : upper;
+      dir[i] = cur; line[i] = cur === 1 ? lo : up;
     }
     return { line, dir };
   }
-
-  // Linear Regression Trend Line fit on last N closes (slope + R^2)
-  function linReg(closes, n = 25) {
-    const slice = closes.slice(-n);
-    const len = slice.length;
-    if (len < 10) return { slopePct: 0, r2: 0, startY: 0, endY: 0 };
+  function linRegSlope(closes, n = 25) {
+    const sl = closes.slice(-n), len = sl.length;
+    if (len < 10) return { slopePct: 0, r2: 0 };
     let sx = 0, sy = 0, sxy = 0, sx2 = 0;
-    for (let i = 0; i < len; i++) { sx += i; sy += slice[i]; sxy += i * slice[i]; sx2 += i * i; }
-    const denom = len * sx2 - sx * sx;
-    const m = denom ? (len * sxy - sx * sy) / denom : 0;
-    const b = (sy - m * sx) / len;
-    const meanY = sy / len;
-    let ssTot = 0, ssRes = 0;
-    for (let i = 0; i < len; i++) {
-      const pred = m * i + b;
-      ssTot += (slice[i] - meanY) ** 2;
-      ssRes += (slice[i] - pred) ** 2;
+    for (let i = 0; i < len; i++) { sx += i; sy += sl[i]; sxy += i * sl[i]; sx2 += i * i; }
+    const m = (len * sxy - sx * sy) / (len * sx2 - sx * sx || 1);
+    const b = (sy - m * sx) / len, mean = sy / len;
+    let st = 0, sr = 0;
+    for (let i = 0; i < len; i++) { st += (sl[i] - mean) ** 2; sr += (sl[i] - (m * i + b)) ** 2; }
+    return { slopePct: mean > 0 ? ((m * (len - 1)) / mean) * 100 : 0, r2: st > 0 ? Math.max(0, 1 - sr / st) : 0 };
+  }
+  function findSupportResistance(candles, price) {
+    // Use closed swing pivots over last 50 bars
+    const highs = [], lows = [];
+    for (let i = 2; i < candles.length - 2; i++) {
+      const c = candles[i];
+      if (c.h > candles[i - 1].h && c.h > candles[i - 2].h && c.h > candles[i + 1].h && c.h > candles[i + 2].h) highs.push(c.h);
+      if (c.l < candles[i - 1].l && c.l < candles[i - 2].l && c.l < candles[i + 1].l && c.l < candles[i + 2].l) lows.push(c.l);
     }
-    const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 0;
-    const slopePct = meanY > 0 ? ((m * (len - 1)) / meanY) * 100 : 0;
-    return { slopePct, r2, startY: b, endY: m * (len - 1) + b };
-  }
-
-  // MACD (12, 26, 9)
-  function macd(closes) {
-    const e12 = ema(closes, 12), e26 = ema(closes, 26);
-    const line = closes.map((_, i) => (e12[i] != null && e26[i] != null) ? e12[i] - e26[i] : null);
-    const valid = line.filter((v) => v != null);
-    const sigValid = ema(valid, 9);
-    const lastLine = valid[valid.length - 1] || 0;
-    const lastSig = sigValid[sigValid.length - 1] || 0;
-    const prevLine = valid[valid.length - 2] || lastLine;
-    const prevSig = sigValid[sigValid.length - 2] || lastSig;
-    const hist = lastLine - lastSig;
-    const prevHist = prevLine - prevSig;
-    return { hist, rising: hist > prevHist, bull: hist > 0 };
-  }
-
-  // Bollinger Bands squeeze check (20, 2)
-  function bollinger(closes, n = 20) {
-    if (closes.length < n) return { widthPct: 1, pos: 0.5 };
-    const sl = closes.slice(-n);
-    const mean = sl.reduce((a, b) => a + b, 0) / n;
-    const sd = Math.sqrt(sl.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
-    const up = mean + 2 * sd, lo = mean - 2 * sd;
-    return { widthPct: mean > 0 ? ((up - lo) / mean) * 100 : 0, pos: up > lo ? (sl[sl.length - 1] - lo) / (up - lo) : 0.5 };
+    const above = highs.filter((h) => h > price * 1.002).sort((a, b) => a - b);
+    const below = lows.filter((l) => l < price * 0.998).sort((a, b) => b - a);
+    const res = above[0] || Math.max(...candles.slice(-25).map((c) => c.h));
+    const sup = below[0] || Math.min(...candles.slice(-25).map((c) => c.l));
+    return { sup, res };
   }
 
   // ==================== API FETCHERS ====================
-  async function getJSON(url, ms = 9000) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), ms);
-    try {
-      const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return await r.json();
-    } finally { clearTimeout(timer); }
+  async function getJSON(url, ms = 10000) {
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
+    try { const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  const mapK = (arr) => arr.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }));
+
+  async function fetchContextOnce() {
+    const [er, g, f] = await Promise.all([
+      getJSON('https://open.er-api.com/v6/latest/USD', 7000).catch(() => null),
+      getJSON('https://api.coingecko.com/api/v3/global', 8000).catch(() => null),
+      getJSON('https://api.alternative.me/fng/?limit=7', 8000).catch(() => null),
+    ]);
+    if (er?.rates?.INR) state.usdInr = er.rates.INR;
+    if (g?.data) state.global = { mcapChg24h: +g.data.market_cap_change_percentage_24h_usd, btcDom: +g.data.market_cap_percentage?.btc };
+    if (Array.isArray(f?.data)) state.fng7 = f.data.map((x) => +x.value);
   }
 
-  async function fetchInr() {
-    try { const d = await getJSON('https://open.er-api.com/v6/latest/USD', 7000); if (d?.rates?.INR) state.usdInr = d.rates.INR; } catch {}
-  }
-
-  async function fetchFutures(sym) {
-    if (!COINS[sym]?.fut) return null;
-    const c = state.fut[sym]; if (c && Date.now() - c.ts < 30000) return c;
+  async function runFullResearch(sym, showProgress = false) {
+    const prog = $('scanProgress'), fill = $('spFill'), txt = $('spText');
+    const step = (pct, msg) => { if (showProgress) { prog.style.display = 'block'; fill.style.width = pct + '%'; txt.textContent = msg; } };
     try {
-      const [prem, ls, tk] = await Promise.all([
-        getJSON(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${sym}`, 6000).catch(() => null),
-        getJSON(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=15m&limit=2`, 6000).catch(() => null),
-        getJSON(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${sym}&period=15m&limit=2`, 6000).catch(() => null),
+      step(15, '1D & 4h big trend aur Support/Resistance nikaal rahe hain...');
+      const [k15, k1h, k4h, k1d, tk, dp] = await Promise.all([
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=15m&limit=90`),
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=90`),
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=4h&limit=90`),
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1d&limit=90`),
+        getJSON(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`),
+        getJSON(`https://api.binance.com/api/v3/depth?symbol=${sym}&limit=20`).catch(() => null),
       ]);
-      const lastLS = Array.isArray(ls) ? ls[ls.length - 1] : null;
-      const lastTk = Array.isArray(tk) ? tk[tk.length - 1] : null;
-      const out = {
-        funding: prem ? +prem.lastFundingRate * 100 : null,
-        longAcc: lastLS ? +lastLS.longAccount * 100 : null,
-        takerRatio: lastTk ? +lastTk.buySellRatio : null,
-        ts: Date.now(),
-      };
-      state.fut[sym] = out; return out;
-    } catch { return null; }
-  }
-
-  async function fetchOptionsPCR(asset) {
-    const c = state.optPCR[asset]; if (c && Date.now() - c.ts < 60000) return c;
-    let delta = null, deribit = null;
-    try {
-      const [dj, drj] = await Promise.all([
-        getJSON(`https://api.india.delta.exchange/v2/tickers?contract_types=call_options,put_options&underlying_asset_symbols=${asset}`, 10000).catch(() => null),
-        getJSON(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${asset}&kind=option`, 10000).catch(() => null),
+      step(55, 'Futures positioning & crowd sentiment check ho raha hai...');
+      const coin = COINS[sym];
+      const [prem, ls, tkRatio, dj, drj] = await Promise.all([
+        coin.fut ? getJSON(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${sym}`, 6000).catch(() => null) : null,
+        coin.fut ? getJSON(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=1h&limit=2`, 6000).catch(() => null) : null,
+        coin.fut ? getJSON(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${sym}&period=1h&limit=2`, 6000).catch(() => null) : null,
+        coin.opt ? getJSON(`https://api.india.delta.exchange/v2/tickers?contract_types=call_options,put_options&underlying_asset_symbols=${coin.opt}`, 10000).catch(() => null) : null,
+        coin.opt ? getJSON(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${coin.opt}&kind=option`, 10000).catch(() => null) : null,
       ]);
+      step(85, 'Aapki profit/loss limit se safe trade calculate ho raha hai...');
+
+      let deltaPCR = null, deribitPCR = null;
       if (dj?.result) {
-        let co = 0, po = 0;
-        for (const x of dj.result) { if (x.contract_type === 'call_options') co += +x.oi_value || 0; else po += +x.oi_value || 0; }
-        delta = co > 0 ? po / co : 1;
+        let co = 0, po = 0; for (const x of dj.result) { if (x.contract_type === 'call_options') co += +x.oi_value || 0; else po += +x.oi_value || 0; }
+        deltaPCR = co > 0 ? po / co : 1;
       }
       if (drj?.result) {
-        let co = 0, po = 0;
-        for (const x of drj.result) { const n = x.instrument_name || ''; if (n.endsWith('-C')) co += +x.open_interest || 0; else if (n.endsWith('-P')) po += +x.open_interest || 0; }
-        deribit = co > 0 ? po / co : 1;
+        let co = 0, po = 0; for (const x of drj.result) { const n = x.instrument_name || ''; if (n.endsWith('-C')) co += +x.open_interest || 0; else if (n.endsWith('-P')) po += +x.open_interest || 0; }
+        deribitPCR = co > 0 ? po / co : 1;
       }
-    } catch {}
-    const out = { delta, deribit, ts: Date.now() };
-    state.optPCR[asset] = out; return out;
+      const fut = coin.fut ? {
+        funding: prem ? +prem.lastFundingRate * 100 : null,
+        longAcc: Array.isArray(ls) && ls.length ? +ls[ls.length - 1].longAccount * 100 : null,
+        takerRatio: Array.isArray(tkRatio) && tkRatio.length ? +tkRatio[tkRatio.length - 1].buySellRatio : null,
+      } : null;
+
+      state.prices[sym] = +tk.lastPrice;
+      state.tickers[sym] = tk;
+      state.data[sym] = { c15: mapK(k15), c1h: mapK(k1h), c4h: mapK(k4h), c1d: mapK(k1d), depth: dp, fut, pcr: { delta: deltaPCR, deribit: deribitPCR }, ts: Date.now() };
+      syncChartCandles();
+
+      if (sym !== 'PAXGUSDT') {
+        getJSON('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT', 6000)
+          .then((gt) => { state.prices.PAXGUSDT = +gt.lastPrice; renderGroww(); }).catch(() => {});
+      }
+
+      state.research = evaluateResearch(sym);
+      renderGoalHint();
+      renderVerdict();
+      renderChart();
+      renderActiveTrades();
+      $('liveDot').className = 'dot ok';
+      if (showProgress) { step(100, 'Research complete!'); setTimeout(() => { prog.style.display = 'none'; }, 550); }
+    } catch (e) {
+      $('liveDot').className = 'dot err';
+      if (showProgress) { prog.style.display = 'none'; }
+      toast('Data fetch failed — internet check karein');
+    }
   }
 
-  // ==================== 8-ENGINE TREND-LINE DECISION ====================
-  function analyze(candles, htfCandles, depth, fut, pcr, sym) {
-    if (candles.length < 35) return null;
-    const closes = candles.map((c) => c.c);
-    const price = state.prices[sym] || closes[closes.length - 1];
-    const atrArr = atr(candles, 14);
-    const curATR = atrArr[atrArr.length - 1] || price * 0.004;
+  // ==================== 7-POINT PATIENT RESEARCH GATE ====================
+  function evaluateResearch(sym) {
+    const d = state.data[sym];
+    if (!d) return null;
+    const isSwing = state.style === 'swing';
+    // Use CLOSED candles ONLY (drop the still-forming last bar!) to eliminate 30-sec flickering!
+    const primaryRaw = isSwing ? d.c4h : d.c1h;
+    const confirmRaw = isSwing ? d.c1d : d.c15;
+    const primary = primaryRaw.slice(0, -1);
+    const higher = (isSwing ? d.c1d : d.c4h).slice(0, -1);
+    const confirm = confirmRaw.slice(0, -1);
+    const livePrice = state.prices[sym] || primaryRaw[primaryRaw.length - 1].c;
 
-    const st = supertrend(candles, 10, 2.5);
-    const stDir = st.dir[st.dir.length - 1]; // +1 up, -1 down
-    const lr = linReg(closes, 25);
-    const mc = macd(closes);
-    const bb = bollinger(closes, 20);
+    const pCloses = primary.map((c) => c.c), hCloses = higher.map((c) => c.c);
+    const stP = supertrend(primary, 10, 2.8);
+    const stH = supertrend(higher, 10, 2.8);
+    const pDir = stP.dir[stP.dir.length - 1];     // last closed bar
+    const pDirPrev = stP.dir[stP.dir.length - 2]; // 2nd closed bar (2-bar confirmation!)
+    const hDir = stH.dir[stH.dir.length - 1];
+    const ema20H = ema(hCloses, 20), ema50H = ema(hCloses, 50);
+    const hEmaBull = ema20H[ema20H.length - 1] > ema50H[ema50H.length - 1];
 
-    // 1h Higher Trend
-    const hCloses = htfCandles.map((c) => c.c);
-    const hSt = supertrend(htfCandles, 10, 2.5);
-    const hDir = hSt.dir[hSt.dir.length - 1] || 0;
+    const lr = linRegSlope(pCloses, 25);
+    const sr = findSupportResistance(higher, livePrice);
+    const atrVal = atrArr(primary, 14).slice(-1)[0] || livePrice * 0.01;
 
-    const engines = [];
-    let raw = 0, maxPts = 0;
-    const add = (name, pts, max, desc) => {
-      raw += pts; maxPts += max;
-      engines.push({ name, pts, desc });
-    };
+    // Direction consensus (only strong if both timeframes agree!)
+    let bias = 'NONE';
+    if (pDir > 0 && hDir > 0) bias = 'BUY';
+    else if (pDir < 0 && hDir < 0) bias = 'SELL';
 
-    // 1. Supertrend Line (±24)
-    add('Supertrend Line', stDir * 24, 24, stDir > 0 ? 'Price line ke UPAR hai (BUY)' : 'Price line ke NEECHE hai (SELL)');
+    // Real structure-based Stop-Loss & Target
+    const minSLPct = isSwing ? 0.022 : 0.010; // min 1.0% intraday, 2.2% swing (NO tiny 0.2% noise!)
+    const rawSLPct = Math.max(minSLPct, (atrVal * 1.5) / livePrice);
+    const slPct = Math.min(isSwing ? 0.08 : 0.035, rawSLPct);
+    const rrGoal = Math.max(1.5, state.targetINR / Math.max(1, state.maxLossINR));
+    const roomPct = bias === 'BUY'
+      ? Math.max(0, (sr.res - livePrice) / livePrice)
+      : bias === 'SELL'
+        ? Math.max(0, (livePrice - sr.sup) / livePrice)
+        : Math.max((sr.res - livePrice) / livePrice, (livePrice - sr.sup) / livePrice);
 
-    // 2. Linear Regression Straight Trend Line (±20)
-    const lrClean = lr.r2 >= 0.35; // only strong when line fits cleanly!
-    const lrPts = lrClean ? (lr.slopePct > 0.08 ? 20 : lr.slopePct < -0.08 ? -20 : 0) : (lr.slopePct > 0.15 ? 8 : lr.slopePct < -0.15 ? -8 : 0);
-    add('Trend-Line Slope', lrPts, 20, `${lr.slopePct >= 0 ? 'Upar' : 'Neeche'} jhuki line (${(lr.r2 * 100).toFixed(0)}% saaf fit)`);
+    const tgtPct = bias === 'NONE'
+      ? slPct * 1.8
+      : Math.max(slPct * 1.6, Math.min(roomPct * 0.9, slPct * Math.min(rrGoal, 2.6)));
 
-    // 3. 1h Big Trend Alignment (±18)
-    add('1h Bada Trend', hDir * 18, 18, hDir > 0 ? 'Bada trend UPAR hai' : hDir < 0 ? 'Bada trend NEECHE hai' : 'Sideways');
+    // Reverse position sizing: NEVER break user's Max Loss Limit!
+    const safeInvest = Math.min(state.capital, state.maxLossINR / (slPct + FEE_PCT));
+    const estLossINR = safeInvest * (slPct + FEE_PCT);
+    const estWinINR = safeInvest * Math.max(0, tgtPct - FEE_PCT);
+    const feeINR = safeInvest * FEE_PCT;
+    const feeSharePct = estWinINR > 0 ? (feeINR / (estWinINR + feeINR)) * 100 : 100;
 
-    // 4. MACD Momentum (±14)
-    const mcPts = mc.bull && mc.rising ? 14 : mc.bull ? 7 : !mc.bull && !mc.rising ? -14 : -7;
-    add('MACD Speed', mcPts, 14, mc.bull ? 'Upar ki speed ban rahi hai' : 'Neeche ki speed ban rahi hai');
+    // Exact 7-point honest checklist
+    const checks = [];
+    const push = (status, title, detail) => checks.push({ status, title, detail });
 
-    // 5. Spot Buyer / Seller Flow (±12)
-    const r5 = candles.slice(-5);
-    const tv = r5.reduce((s, c) => s + c.v, 0);
-    const tb = tv > 0 ? (r5.reduce((s, c) => s + c.tb, 0) / tv) * 100 : 50;
-    const fPts = tb >= 56 ? 12 : tb >= 52 ? 5 : tb <= 44 ? -12 : tb <= 48 ? -5 : 0;
-    add('Buyers vs Sellers', fPts, 12, `${tb.toFixed(0)}% buyers active hain`);
-
-    // 6. Order Book Depth (±10)
-    if (depth?.bids && depth?.asks) {
-      const b = depth.bids.reduce((s, x) => s + +x[1], 0), a = depth.asks.reduce((s, x) => s + +x[1], 0);
-      const imb = b + a > 0 ? ((b - a) / (b + a)) * 100 : 0;
-      const bPts = imb >= 14 ? 10 : imb <= -14 ? -10 : 0;
-      add('Order Book Support', bPts, 10, imb >= 0 ? 'Buyers deewar strong' : 'Sellers deewar strong');
+    // 1. Multi-timeframe trend agreement (closed candles)
+    const twoBarStable = pDir === pDirPrev;
+    if (bias !== 'NONE' && twoBarStable) {
+      push('pass', `1. Bada + Medium Trend (${isSwing ? '1D+4h' : '4h+1h'})`, `Dono closed candles ${bias === 'BUY' ? 'UPAR ▲' : 'NEECHE ▼'} hain (2/2 bar stable).`);
+    } else if (bias !== 'NONE') {
+      push('warn', `1. Trend abhi naya hai`, `Agli 1 closed candle (${isSwing ? '4h' : '1h'}) confirm hone ka wait karein.`);
+    } else {
+      push('fail', `1. Timeframes ulte hain`, `${isSwing ? '1D' : '4h'} aur ${isSwing ? '4h' : '1h'} alag disha mein hain — conflict!`);
     }
 
-    // 7. Futures Crowd Data (±10)
-    if (fut && (fut.takerRatio != null || fut.longAcc != null)) {
-      let fScore = 0;
-      if (fut.takerRatio > 1.15) fScore += 6; else if (fut.takerRatio < 0.85) fScore -= 6;
-      if (fut.longAcc > 70) fScore -= 4; else if (fut.longAcc < 35) fScore += 4;
-      add('Futures Crowd', fScore, 10, fut.longAcc ? `${fut.longAcc.toFixed(0)}% log Long mein` : 'Live futures flow');
+    // 2. Clean Trend-Line Slope (Linear Regression)
+    if (lr.r2 >= 0.35 && ((bias === 'BUY' && lr.slopePct > 0.4) || (bias === 'SELL' && lr.slopePct < -0.4))) {
+      push('pass', `2. Saaf Trend Line Fit`, `Line angle ${lr.slopePct.toFixed(1)}% (${Math.round(lr.r2 * 100)}% saaf seedhi line).`);
+    } else {
+      push('fail', `2. Trend line tedhi / sideways`, `Seedhi line nahi mil rahi (fit ${Math.round(lr.r2 * 100)}%). Noise hai.`);
     }
 
-    // 8. Options PCR (BTC & ETH only, ±10)
-    if (COINS[sym]?.opt && pcr && (pcr.delta != null || pcr.deribit != null)) {
-      const avgPcr = [pcr.delta, pcr.deribit].filter((v) => v != null).reduce((a, b, _, arr) => a + b / arr.length, 0);
-      const pPts = avgPcr >= 1.12 ? 10 : avgPcr <= 0.82 ? -10 : 0;
-      add('Options Traders PCR', pPts, 10, `Put/Call Ratio ${avgPcr.toFixed(2)}`);
+    // 3. Support / Resistance Room to Target
+    if (roomPct >= slPct * 1.45) {
+      push('pass', `3. Target tak khuli jagah`, `${bias === 'SELL' ? 'Support' : 'Resistance'} ${(roomPct * 100).toFixed(1)}% door hai (SL ${(slPct * 100).toFixed(1)}%).`);
+    } else {
+      push('fail', `3. Deewar bahut paas hai!`, `Agli ${bias === 'SELL' ? 'Support' : 'Resistance'} sirf ${(roomPct * 100).toFixed(1)}% door — target nahi pahunchega.`);
     }
 
-    const score = Math.max(-100, Math.min(100, Math.round((raw / (maxPts || 1)) * 100)));
-    const isSqueeze = bb.widthPct < 0.12;
-
-    let side = 'WAIT'; // BUY | SELL | WAIT
-    let word = 'ABHI RUKIYE';
-    let sub = 'Market abhi confuse hai — paisa MAT lagayein.';
-
-    if (isSqueeze) {
-      sub = 'Market bahut flat hai (line hili nahi) — breakout ka wait karein.';
-    } else if (score >= SIGNAL_LINE && stDir > 0) {
-      side = 'BUY';
-      word = 'ABHI BUY KAREIN ▲';
-      sub = `Trend line UPAR hai (Power +${score}). Upar jaane ka achha chance hai.`;
-    } else if (score <= -SIGNAL_LINE && stDir < 0) {
-      side = 'SELL';
-      word = 'ABHI SELL KAREIN ▼';
-      sub = `Trend line NEECHE hai (Power ${score}). Neeche jaane ka achha chance hai.`;
-    } else if (Math.abs(score) >= SIGNAL_LINE) {
-      sub = 'Score strong hai par Supertrend line match nahi kar rahi — wait safe hai.';
+    // 4. Fee-Safety Check
+    if (feeSharePct <= 14 && estWinINR >= 40) {
+      push('pass', `4. Fee Safe Hai`, `Fee ~₹${Math.round(feeINR)} hai (profit ka ${feeSharePct.toFixed(0)}%, achha!).`);
+    } else {
+      push('fail', `4. Fee zyada kha rahi hai`, `Chhote move mein fee (${feeSharePct.toFixed(0)}%) profit kha jayegi — wait/Swing chunein.`);
     }
 
-    // Exact realistic Stop-Loss & Target
-    const slDist = Math.max(curATR * 1.15, price * 0.0022);
-    const winDist = slDist * 1.6; // 1 : 1.6 Risk-Reward
-    const sl = side === 'SELL' ? price + slDist : price - slDist;
-    const win = side === 'SELL' ? price - winDist : price + winDist;
-    const maxMin = TF_MAX_MIN[state.tf] || 15;
+    // 5. Global Market Health & 7-Day Fear/Greed
+    const gm = state.global;
+    const f0 = state.fng7?.[0], f3 = state.fng7?.[3];
+    if (gm) {
+      const mcap = gm.mcapChg24h;
+      const aligns = (bias === 'BUY' && mcap > -1.5) || (bias === 'SELL' && mcap < 2.5);
+      if (bias === 'NONE') push('warn', `5. Global Crypto Market`, `24h Market Cap ${mcap >= 0 ? '+' : ''}${mcap.toFixed(1)}% · F&G ${f0 ?? '--'} (${f3 ? (f0 > f3 ? 'sudhar' : 'gir raha') : ''}).`);
+      else if (aligns) push('pass', `5. Global Market Sath Hai`, `Market Cap ${mcap >= 0 ? '+' : ''}${mcap.toFixed(1)}% · F&G ${f0 ?? '--'}.`);
+      else push('fail', `5. Global Market Ulat Hai`, `Global Market Cap ${mcap >= 0 ? '+' : ''}${mcap.toFixed(1)}% — iske khilaf trade risky.`);
+    } else {
+      push('warn', `5. Global Market`, `Global summary load nahi hua.`);
+    }
+
+    // 6. Futures Crowd & Order Flow
+    const c5 = confirm.slice(-4), tv = c5.reduce((s, c) => s + c.v, 0);
+    const tb = tv > 0 ? (c5.reduce((s, c) => s + c.tb, 0) / tv) * 100 : 50;
+    const fut = d.fut;
+    const flowOK = (bias === 'BUY' && tb >= 52) || (bias === 'SELL' && tb <= 48);
+    if (flowOK && !(fut?.longAcc > 74 && bias === 'BUY')) {
+      push('pass', `6. Buyers/Sellers Flow`, `Buyers ${tb.toFixed(0)}%${fut?.longAcc ? ` · Crowd ${fut.longAcc.toFixed(0)}% Long` : ''}.`);
+    } else {
+      push('fail', `6. Money Flow Weak / Crowded`, `Buyers ${tb.toFixed(0)}%${fut?.longAcc ? ` · Crowd ${fut.longAcc.toFixed(0)}% Long` : ''}.`);
+    }
+
+    // 7. Options Traders PCR (BTC/ETH) or EMA 20/50 check (SOL/Gold)
+    if (COINS[sym].opt && (d.pcr?.delta != null || d.pcr?.deribit != null)) {
+      const avg = [d.pcr.delta, d.pcr.deribit].filter((v) => v != null).reduce((a, b, _, arr) => a + b / arr.length, 0);
+      const ok = (bias === 'BUY' && avg >= 1.0) || (bias === 'SELL' && avg <= 0.95);
+      push(ok ? 'pass' : 'warn', `7. Options PCR Check`, `Put/Call Ratio ${avg.toFixed(2)} (${avg >= 1.05 ? 'bullish tilt' : avg <= 0.9 ? 'bearish tilt' : 'mixed'}).`);
+    } else {
+      const ok = (bias === 'BUY' && hEmaBull) || (bias === 'SELL' && !hEmaBull);
+      push(ok ? 'pass' : 'fail', `7. Moving Avg (EMA 20/50)`, `${isSwing ? '1D' : '4h'} EMA 20/50 ${hEmaBull ? 'bullish' : 'bearish'} hai.`);
+    }
+
+    const passed = checks.filter((c) => c.status === 'pass').length;
+    const failed = checks.filter((c) => c.status === 'fail').length;
+    const ready = bias !== 'NONE' && passed >= 5 && failed <= 1 && feeSharePct <= 14;
+
+    const slPrice = bias === 'SELL' ? livePrice * (1 + slPct) : livePrice * (1 - slPct);
+    const tgtPrice = bias === 'SELL' ? livePrice * (1 - tgtPct) : livePrice * (1 + tgtPct);
 
     return {
-      sym, tf: state.tf, score, side, word, sub,
-      entry: price, sl, win, maxMin,
-      stLine: st.line, stDir: st.dir, lr, engines,
+      sym, bias, ready, passed, total: checks.length, checks,
+      entry: livePrice, slPrice, tgtPrice, slPct, tgtPct,
+      sup: sr.sup, res: sr.res, safeInvest, estWinINR, estLossINR, feeINR,
+      holdTxt: isSwing ? '1–5 Din' : '4–18 Ghante',
+      stLine1h: supertrend(d.c1h, 10, 2.8),
+      stLine4h: supertrend(d.c4h, 10, 2.8),
+      stLine1d: supertrend(d.c1d, 10, 2.8),
+      stLine15m: supertrend(d.c15, 10, 2.8),
     };
   }
 
   // ==================== RENDERING ====================
-  function renderMain() {
-    const s = state.sig;
-    const coin = COINS[state.sym];
-    const p = state.prices[state.sym];
-    $('coinTitle').textContent = `${coin.short} · Abhi ka bhav`;
-    $('livePrice').textContent = fmtCoinINR(p);
-    const ch = +(state.tickers[state.sym]?.priceChangePercent || 0);
-    $('dayChange').textContent = `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%`;
-    $('dayChange').className = 'live-tag ' + (ch >= 0 ? 'up' : 'down');
-
-    // Gold ref on Groww tab
-    const g = state.prices.PAXGUSDT;
-    if (g) {
-      const inr10g = (g * state.usdInr) / 31.1034768 * 10;
-      $('goldRef').textContent = fmtINR(inr10g, 0) + ' / 10g';
-      const gc = +(state.tickers.PAXGUSDT?.priceChangePercent || 0);
-      $('goldRefChg').textContent = `${gc >= 0 ? '+' : ''}${gc.toFixed(2)}%`;
-      $('goldRefChg').className = 'live-tag ' + (gc >= 0 ? 'up' : 'down');
-    }
-
-    if (!s) return;
-    const card = $('mainCard');
-    card.className = 'card main-card ' + (s.side === 'BUY' ? 'buy' : s.side === 'SELL' ? 'sell' : 'wait');
-    $('verdictWord').textContent = s.word;
-    $('verdictSub').textContent = s.sub;
-
-    // Power Bar (-100 to +100 mapped cleanly to 0%..100%)
-    const pinLeft = Math.max(2, Math.min(98, (s.score + 100) / 2));
-    $('powerPin').style.left = pinLeft + '%';
-    const zoneLbl = s.score >= SIGNAL_LINE ? 'BUY Zone' : s.score <= -SIGNAL_LINE ? 'SELL Zone' : 'RUKIYE Zone';
-    $('powerText').textContent = `${s.score > 0 ? '+' : ''}${s.score} / 100 (${zoneLbl})`;
-
-    // ₹ Profit / Loss calculation
-    document.querySelectorAll('#amtPills button').forEach((b) => b.classList.toggle('active', +b.dataset.amt === state.invest));
-    const exposure = state.invest * state.lev;
-    const fee = exposure * FEE_PCT;
-    const winMove = Math.abs(s.win - s.entry) / s.entry;
-    const slMove = Math.abs(s.entry - s.sl) / s.entry;
-    const winINR = exposure * winMove - fee;
-    const lossINR = exposure * slMove + fee;
-    $('estWinAmt').textContent = fmtSignedINR(winINR);
-    $('estWinTot').textContent = `Total: ${fmtINR(state.invest + winINR, 0)}`;
-    $('estLossAmt').textContent = fmtSignedINR(-lossINR);
-    $('estLossTot').textContent = `Bachega: ${fmtINR(Math.max(0, state.invest - lossINR), 0)}`;
-
-    // Exact exit clock time + prices
-    const exitTs = Date.now() + s.maxMin * 60000;
-    $('estExitTime').textContent = `${s.maxMin}m (${fmtClock(exitTs)})`;
-    $('slPrice').textContent = s.side === 'WAIT' ? 'WAIT' : fmtCoinINR(s.sl);
-    $('winPrice').textContent = s.side === 'WAIT' ? 'WAIT' : fmtCoinINR(s.win);
-
-    // Big action button
-    const btn = $('startTradeBtn');
-    if (s.side === 'BUY') {
-      btn.disabled = false; btn.className = 'big-btn ready-buy';
-      btn.textContent = `Paper BUY Karein (${fmtINR(state.invest, 0)})`;
-    } else if (s.side === 'SELL') {
-      btn.disabled = false; btn.className = 'big-btn ready-sell';
-      btn.textContent = `Paper SELL Karein (${fmtINR(state.invest, 0)})`;
+  function renderGoalHint() {
+    const h = $('goalHint');
+    const rr = state.targetINR / Math.max(1, state.maxLossINR);
+    if (rr < 1.5) {
+      h.className = 'goal-hint bad';
+      h.textContent = `⚠️ Risk-Reward kamzor hai (1 : ${rr.toFixed(1)}). Kamane ka goal kam se kam ₹${Math.round(state.maxLossINR * 1.5)} rakhein ya Max Haar kam karein.`;
+    } else if (state.maxLossINR / state.capital > 0.06) {
+      h.className = 'goal-hint bad';
+      h.textContent = `⚠️ Max Haar aapke capital ka ${((state.maxLossINR / state.capital) * 100).toFixed(0)}% hai (bahut zyada risk). Beginners ke liye 2–3% best hai.`;
     } else {
-      btn.disabled = true; btn.className = 'big-btn';
-      btn.textContent = 'Abhi Rukiye (Clear Signal Nahi Hai)';
+      h.className = 'goal-hint ok';
+      h.textContent = `✓ Balanced Goal (Risk-Reward 1 : ${rr.toFixed(1)} · Risk ${((state.maxLossINR / state.capital) * 100).toFixed(1)}% capital).`;
+    }
+  }
+
+  function renderVerdict() {
+    const r = state.research; if (!r) return;
+    const card = $('verdictCard');
+    card.className = 'card verdict-card ' + (r.ready ? (r.bias === 'BUY' ? 'buy' : 'sell') : 'wait');
+
+    if (r.ready) {
+      $('vTitle').textContent = `✅ RESEARCH PASS: ${r.bias === 'BUY' ? 'BUY KAREIN ▲' : 'SELL KAREIN ▼'}`;
+      $('vSub').textContent = `${r.passed}/${r.total} checks pass hue! Closed candles, trend aur target space sab sahi hai.`;
+    } else {
+      const firstFail = r.checks.find((c) => c.status === 'fail');
+      $('vTitle').textContent = `⏳ ABHI WAIT — Market Ready Nahi`;
+      $('vSub').textContent = firstFail ? `Mukhya wajah: ${firstFail.title} (${firstFail.detail})` : 'Abhi pure confirmation ka intezar karein.';
     }
 
-    // Engine breakdown (inside collapsible)
-    $('engineList').innerHTML = s.engines.map((e) => {
-      const cls = e.pts > 0 ? 'green' : e.pts < 0 ? 'red' : 'muted';
-      const lbl = e.pts > 0 ? 'BUY ▲' : e.pts < 0 ? 'SELL ▼' : 'FLAT';
-      return `<div class="eng-row"><div><strong>${esc(e.name)}</strong><small>${esc(e.desc)}</small></div><strong class="${cls}">${lbl}</strong></div>`;
+    $('pInvest').textContent = fmtINR(r.safeInvest, 0);
+    $('pInvestNote').textContent = r.safeInvest < state.capital * 0.98
+      ? `Loss limit bachane ke liye poora ${fmtINR(state.capital, 0)} nahi!`
+      : `Aapka poora ${fmtINR(state.capital, 0)} safe hai`;
+    $('pTarget').textContent = r.bias === 'NONE' ? 'WAIT' : fmtPx(r.tgtPrice);
+    $('pTargetGain').textContent = `+${fmtINR(r.estWinINR, 0)} (+${(r.tgtPct * 100).toFixed(1)}%)`;
+    $('pSL').textContent = r.bias === 'NONE' ? 'WAIT' : fmtPx(r.slPrice);
+    $('pSLRisk').textContent = `-${fmtINR(r.estLossINR, 0)} (-${(r.slPct * 100).toFixed(1)}%)`;
+    $('pHold').textContent = r.holdTxt;
+    $('pFeeNote').textContent = `Fee ~${fmtINR(r.feeINR, 0)}`;
+
+    $('checkCount').textContent = `${r.passed} / ${r.total} Passed`;
+    $('checklist').innerHTML = r.checks.map((c) => {
+      const ico = c.status === 'pass' ? '✅' : c.status === 'fail' ? '❌' : '⚠️';
+      return `<div class="chk-item ${c.status}"><span class="chk-ico">${ico}</span><div><strong>${esc(c.title)}</strong><small>${esc(c.detail)}</small></div></div>`;
     }).join('');
 
-    $('chartLabel').textContent = `Trend Line Chart (${state.tf === '5m' ? '5 Min' : state.tf === '15m' ? '15 Min' : '1 Hr'})`;
-    $('lastSync').textContent = fmtClock(Date.now());
+    const gm = state.global;
+    $('globalStrip').textContent = gm
+      ? `Global Crypto Cap 24h: ${gm.mcapChg24h >= 0 ? '+' : ''}${gm.mcapChg24h.toFixed(1)}% · BTC Dom: ${gm.btcDom.toFixed(1)}% · 7d F&G: ${state.fng7 ? `${state.fng7[6]}→${state.fng7[0]}` : '--'}`
+      : 'Global market data unavailable';
+
+    const btn = $('takeTradeBtn');
+    const ov = $('overrideBtn');
+    if (r.ready) {
+      btn.disabled = false;
+      btn.className = 'big-btn ' + (r.bias === 'BUY' ? 'ready-buy' : 'ready-sell');
+      btn.textContent = `Paper ${r.bias} Start Karein (${fmtINR(r.safeInvest, 0)})`;
+      ov.style.display = 'none';
+    } else {
+      btn.disabled = true;
+      btn.className = 'big-btn';
+      btn.textContent = 'Abhi Wait Karein — Research Complete Nahi';
+      ov.style.display = r.bias !== 'NONE' ? 'block' : 'none';
+    }
+  }
+
+  // ==================== INTERACTIVE CHART (ZOOM / PAN / CROSSHAIR / DRAW) ====================
+  function syncChartCandles() {
+    const d = state.data[state.sym]; if (!d) return;
+    state.chartCandles = state.chartTf === '15m' ? d.c15 : state.chartTf === '4h' ? d.c4h : state.chartTf === '1d' ? d.c1d : d.c1h;
+    state.viewOffset = Math.min(state.viewOffset, Math.max(0, state.chartCandles.length - 12));
+  }
+
+  function chartGeom() {
+    const cv = $('interactiveChart');
+    const rect = cv.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    const padL = 6, padR = 62, padT = 10, padB = 22;
+    const total = state.chartCandles.length;
+    const vis = Math.max(12, Math.min(total, state.viewCount));
+    const endIdx = Math.max(vis, total - state.viewOffset);
+    const startIdx = Math.max(0, endIdx - vis);
+    const slice = state.chartCandles.slice(startIdx, endIdx);
+
+    let min = Infinity, max = -Infinity;
+    for (const c of slice) { if (c.l < min) min = c.l; if (c.h > max) max = c.h; }
+    const r = state.research;
+    if (r && r.sym === state.sym) {
+      if (r.sup > min * 0.9 && r.sup < max * 1.1) min = Math.min(min, r.sup);
+      if (r.res > min * 0.9 && r.res < max * 1.1) max = Math.max(max, r.res);
+    }
+    const pad = (max - min) * 0.1 || max * 0.005;
+    min -= pad; max += pad;
+
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const xOfIdx = (i) => padL + (slice.length > 1 ? (i / (slice.length - 1)) * plotW : plotW / 2);
+    const yOfP = (p) => padT + ((max - p) / (max - min)) * plotH;
+    const pOfY = (y) => max - ((y - padT) / plotH) * (max - min);
+    const iOfX = (x) => Math.max(0, Math.min(slice.length - 1, Math.round(((x - padL) / plotW) * (slice.length - 1))));
+    return { w, h, padL, padR, padT, padB, plotW, plotH, startIdx, endIdx, slice, min, max, xOfIdx, yOfP, pOfY, iOfX };
   }
 
   function renderChart() {
-    const cv = $('trendChart'); if (!cv || !state.candles.length || !state.sig) return;
-    const rect = cv.getBoundingClientRect(); if (rect.width < 10) return;
+    const cv = $('interactiveChart'); if (!cv || !state.chartCandles.length) return;
+    const rect = cv.getBoundingClientRect(); if (rect.width < 10 || rect.height < 10) return;
     const dpr = window.devicePixelRatio || 1;
-    cv.width = rect.width * dpr; cv.height = rect.height * dpr;
+    cv.width = Math.floor(rect.width * dpr); cv.height = Math.floor(rect.height * dpr);
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const w = rect.width, h = rect.height, padR = 56, padT = 8, padB = 8;
-    const n = Math.min(40, state.candles.length), start = state.candles.length - n;
-    const slice = state.candles.slice(start);
-    const s = state.sig;
+    const g = chartGeom();
+    ctx.clearRect(0, 0, g.w, g.h);
 
-    let min = Infinity, max = -Infinity;
-    slice.forEach((c) => { min = Math.min(min, c.l); max = Math.max(max, c.h); });
-    if (s.side !== 'WAIT') { min = Math.min(min, s.sl, s.win); max = Math.max(max, s.sl, s.win); }
-    const pad = (max - min) * 0.1 || max * 0.002; min -= pad; max += pad;
-
-    const y = (p) => padT + ((max - p) / (max - min)) * (h - padT - padB);
-    const step = (w - padR) / (n - 1);
-
-    ctx.clearRect(0, 0, w, h);
+    // Grid & Y-axis labels
     ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = '#93a0b5'; ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    for (let i = 0; i <= 3; i++) {
-      const p = min + ((max - min) * i) / 3;
-      ctx.beginPath(); ctx.moveTo(0, y(p)); ctx.lineTo(w - padR, y(p)); ctx.stroke();
-      ctx.fillText(fmtCoinINR(p).replace('₹', '₹'), w - padR + 3, y(p) + 3);
+    for (let i = 0; i <= 4; i++) {
+      const p = g.min + ((g.max - g.min) * i) / 4, y = g.yOfP(p);
+      ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.w - g.padR, y); ctx.stroke();
+      ctx.fillText(fmtPx(p), g.w - g.padR + 4, y + 3);
     }
 
-    // Price line (smooth, beginner-friendly!)
-    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath();
-    slice.forEach((c, i) => { if (i === 0) ctx.moveTo(i * step, y(c.c)); else ctx.lineTo(i * step, y(c.c)); });
-    ctx.stroke();
-
-    // Supertrend line (Green = Up, Red = Down)
-    for (let i = 1; i < n; i++) {
-      const prev = s.stLine[start + i - 1], cur = s.stLine[start + i];
-      if (prev == null || cur == null) continue;
-      ctx.strokeStyle = s.stDir[start + i] > 0 ? '#22c55e' : '#f43f5e';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo((i - 1) * step, y(prev)); ctx.lineTo(i * step, y(cur)); ctx.stroke();
+    // X-axis time ticks
+    const stepT = Math.max(1, Math.floor(g.slice.length / 4));
+    for (let i = 0; i < g.slice.length; i += stepT) {
+      const d = new Date(g.slice[i].t);
+      const lbl = state.chartTf === '1d' ? d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      ctx.fillText(lbl, Math.max(4, g.xOfIdx(i) - 14), g.h - 6);
     }
 
-    // Linear Regression Trend Line (last 25 bars)
-    if (s.lr) {
-      const lrStartIdx = Math.max(0, n - 25);
-      ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(lrStartIdx * step, y(s.lr.startY)); ctx.lineTo((n - 1) * step, y(s.lr.endY)); ctx.stroke();
-      ctx.restore();
-    }
-
-    // SL & Target dashed lines
-    if (s.side !== 'WAIT') {
-      const dash = (p, col, lbl) => {
-        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(0, y(p)); ctx.lineTo(w - padR, y(p)); ctx.stroke();
-        ctx.setLineDash([]); ctx.fillStyle = col; ctx.fillText(lbl, 4, y(p) - 4); ctx.restore();
+    // Auto Support & Resistance lines
+    const r = state.research;
+    if (r && r.sym === state.sym) {
+      const drawSR = (p, col, lbl) => {
+        if (p < g.min || p > g.max) return;
+        const y = g.yOfP(p);
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.w - g.padR, y); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = col; ctx.fillText(lbl, g.padL + 3, y - 3); ctx.restore();
       };
-      dash(s.sl, '#f43f5e', 'SL'); dash(s.win, '#22c55e', 'Target');
+      drawSR(r.sup, '#22c55e', 'Support');
+      drawSR(r.res, '#f43f5e', 'Resistance');
+
+      // Supertrend line matching current chart TF
+      const stObj = state.chartTf === '15m' ? r.stLine15m : state.chartTf === '4h' ? r.stLine4h : state.chartTf === '1d' ? r.stLine1d : r.stLine1h;
+      if (stObj) {
+        ctx.lineWidth = 1.5;
+        for (let i = 1; i < g.slice.length; i++) {
+          const prev = stObj.line[g.startIdx + i - 1], cur = stObj.line[g.startIdx + i];
+          if (prev == null || cur == null) continue;
+          ctx.strokeStyle = stObj.dir[g.startIdx + i] > 0 ? 'rgba(56,189,248,0.85)' : 'rgba(244,63,94,0.65)';
+          ctx.beginPath(); ctx.moveTo(g.xOfIdx(i - 1), g.yOfP(prev)); ctx.lineTo(g.xOfIdx(i), g.yOfP(cur)); ctx.stroke();
+        }
+      }
     }
-  }
 
-  // ==================== ACTIVE LIVE TRADE COACH ====================
-  function renderActiveTrades() {
-    const box = $('activeTradeBox');
-    const open = state.trades.filter((t) => t.status === 'OPEN');
-    const badge = $('openCountBadge');
-    badge.style.display = open.length ? 'flex' : 'none';
-    badge.textContent = String(open.length);
-    if (!open.length) { box.innerHTML = ''; return; }
-    if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-
-    box.innerHTML = open.slice(0, 2).map((t) => {
-      const isLive = t.platform === 'COINDCX';
-      const cmp = isLive ? (state.prices[t.sym] || t.entry) : (t.cmp || t.entry);
-      const isUpWin = !isLive || t.side === 'BUY';
-      const pct = t.entry > 0 ? (isUpWin ? (cmp - t.entry) / t.entry : (t.entry - cmp) / t.entry) * 100 : 0;
-      const curGain = isLive
-        ? (t.invest * (t.lev || 1) * (pct / 100)) - (t.invest * (t.lev || 1) * FEE_PCT)
-        : (cmp - t.entry) * t.qty;
-      const curTotal = Math.max(0, t.invest + curGain);
-      const leftMs = t.exitAt - Date.now();
-      const fmt = (v) => isLive ? fmtCoinINR(v) : fmtINR(v, 1);
-
-      let cls = 'live-trade', pill = 'HOLD · Rukiye', head = `${t.label} — Abhi Sell Mat Karein`, desc = `Target ya Stop-Loss aane tak intezar karein. Max exit: ${fmtClock(t.exitAt)}.`;
-      if ((isUpWin && cmp >= t.win) || (!isUpWin && cmp <= t.win)) {
-        cls += ' win'; pill = 'TARGET HIT ✅'; head = 'ABHI EXIT KAREIN — Profit Ho Gaya!';
-        desc = `Aapka profit ${fmtSignedINR(curGain)} ho gaya hai. Button dabakar book karein!`;
-      } else if ((isUpWin && cmp <= t.sl) || (!isUpWin && cmp >= t.sl)) {
-        cls += ' loss'; pill = 'STOP-LOSS HIT ❌'; head = 'ABHI EXIT KAREIN — Loss Rokein!';
-        desc = 'Stop-Loss touch ho gaya hai. Isse zyada loss mat lein!';
-      } else if (leftMs <= 0) {
-        cls += ' timeup'; pill = 'TIME POORA ⏰'; head = 'Target Time Poora Ho Gaya — Ab Nikal Jayein!';
-        desc = `Is trade ka time poora ho gaya hai. Abhi ${fmtSignedINR(curGain)} par exit karein.`;
-      }
-
-      const span = Math.abs(t.win - t.sl) || 1;
-      const entryPct = Math.max(10, Math.min(85, (Math.abs(t.entry - t.sl) / span) * 100));
-      const dotPct = Math.max(3, Math.min(97, isUpWin ? ((cmp - t.sl) / span) * 100 : ((t.sl - cmp) / span) * 100));
-
-      const manualRow = !isLive
-        ? `<div class="lt-manual"><input type="number" step="0.5" data-inp="${esc(t.id)}" value="${cmp}" placeholder="Abhi ka Groww price ₹" /><button class="icon-pill text" data-chk="${esc(t.id)}">Check</button></div>` : '';
-
-      const exitBtns = isLive
-        ? `<div class="lt-btns"><button class="${curGain >= 0 ? 'exit-green' : 'exit-red'}" data-exit="${esc(t.id)}">Abhi Exit Karein (${fmtSignedINR(curGain)})</button></div>`
-        : `<div class="lt-btns"><button class="exit-green" data-exit="${esc(t.id)}" data-how="win">Profit Book (${fmtSignedINR(curGain)})</button><button class="exit-red" data-exit="${esc(t.id)}" data-how="sl">SL Exit</button></div>`;
-
-      return `<div class="${cls}">
-        <div class="lt-top">
-          <span class="lt-badge">${pill}</span>
-          <span class="lt-timer" data-tm="${esc(t.id)}">⏱ ${fmtLeft(leftMs)}</span>
-        </div>
-        <div class="lt-instruction">${head}</div>
-        <div class="lt-desc">${desc}</div>
-
-        <div class="lt-money">
-          <div><span>Lagaya tha</span><strong>${fmtINR(t.invest, 0)}</strong></div>
-          <div><span>Abhi hua</span><strong>${fmtINR(curTotal, 0)}</strong></div>
-          <div><span>Badha / Ghata</span><strong class="${curGain >= 0 ? 'green' : 'red'}">${fmtSignedINR(curGain)}</strong></div>
-        </div>
-
-        <div class="lt-track">
-          <div class="lt-entry" style="left:${entryPct}%"></div>
-          <div class="lt-dot" style="left:${dotPct}%"></div>
-        </div>
-        <div class="lt-labels">
-          <span class="red">SL ${fmt(t.sl)}</span>
-          <span>Entry ${fmt(t.entry)}</span>
-          <span class="green">Win ${fmt(t.win)}</span>
-        </div>
-        ${manualRow}${exitBtns}
-      </div>`;
-    }).join('');
-
-    box.querySelectorAll('[data-exit]').forEach((b) => b.addEventListener('click', () => exitTrade(b.dataset.exit, b.dataset.how)));
-    box.querySelectorAll('[data-chk]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.chk, t = state.trades.find((x) => x.id === id);
-      const val = +(box.querySelector(`input[data-inp="${id}"]`)?.value || 0);
-      if (t && val > 0) {
-        t.cmp = val; saveTrades(); renderActiveTrades();
-        if (val >= t.win) { beep('win'); toast('Target hit! Profit book karein.'); }
-        else if (val <= t.sl) { beep('loss'); toast('Stop-Loss hit! Abhi exit karein.'); }
-        else toast('Price check ho gaya — abhi hold karein.');
-      }
-    }));
-  }
-
-  function exitTrade(id, how) {
-    const t = state.trades.find((x) => x.id === id); if (!t || t.status !== 'OPEN') return;
-    if (t.platform === 'COINDCX') {
-      const cmp = state.prices[t.sym] || t.entry;
-      const pct = (t.side === 'BUY' ? (cmp - t.entry) : (t.entry - cmp)) / t.entry;
-      t.pnl = (t.invest * (t.lev || 1) * pct) - (t.invest * (t.lev || 1) * FEE_PCT);
-      t.status = t.pnl >= 0 ? 'WIN' : 'LOSS';
+    // Price: Line or Candles
+    if (state.chartMode === 'line') {
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath();
+      g.slice.forEach((c, i) => { if (i === 0) ctx.moveTo(g.xOfIdx(i), g.yOfP(c.c)); else ctx.lineTo(g.xOfIdx(i), g.yOfP(c.c)); });
+      ctx.stroke();
+      // Subtle area fill
+      ctx.lineTo(g.xOfIdx(g.slice.length - 1), g.h - g.padB);
+      ctx.lineTo(g.xOfIdx(0), g.h - g.padB);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(248,250,252,0.05)'; ctx.fill();
     } else {
-      const ex = how === 'win' ? t.win : how === 'sl' ? t.sl : (t.cmp || t.entry);
-      t.pnl = (ex - t.entry) * t.qty;
-      t.status = t.pnl >= 0 ? 'WIN' : 'LOSS';
+      const bw = Math.max(2, (g.plotW / g.slice.length) * 0.62);
+      g.slice.forEach((c, i) => {
+        const x = g.xOfIdx(i), col = c.c >= c.o ? '#22c55e' : '#f43f5e';
+        ctx.strokeStyle = col; ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(x, g.yOfP(c.h)); ctx.lineTo(x, g.yOfP(c.l)); ctx.stroke();
+        ctx.fillRect(x - bw / 2, g.yOfP(Math.max(c.o, c.c)), bw, Math.max(1.5, g.yOfP(Math.min(c.o, c.c)) - g.yOfP(Math.max(c.o, c.c))));
+      });
     }
-    t.closedAt = Date.now(); saveTrades(); renderActiveTrades(); renderHistory();
-    toast(`Trade band hua: ${fmtSignedINR(t.pnl)}`);
+
+    // User-drawn trend lines
+    const lineKey = `${state.sym}_${state.chartTf}`;
+    const lines = state.userLines[lineKey] || [];
+    const xByTime = (t) => {
+      const idx = g.slice.findIndex((c) => c.t >= t);
+      if (idx >= 0) return g.xOfIdx(idx);
+      return t < g.slice[0].t ? g.padL : g.w - g.padR;
+    };
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    lines.forEach((ln) => {
+      ctx.beginPath(); ctx.moveTo(xByTime(ln.t1), g.yOfP(ln.p1)); ctx.lineTo(xByTime(ln.t2), g.yOfP(ln.p2)); ctx.stroke();
+    });
+    if (state.drawStart) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(xByTime(state.drawStart.t), g.yOfP(state.drawStart.p), 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Crosshair readout
+    const cur = state.hoverIdx != null ? g.slice[state.hoverIdx] : g.slice[g.slice.length - 1];
+    if (state.hoverIdx != null && cur) {
+      const cx = g.xOfIdx(state.hoverIdx), cy = g.yOfP(cur.c);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, g.padT); ctx.lineTo(cx, g.h - g.padB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(g.padL, cy); ctx.lineTo(g.w - g.padR, cy); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    if (cur) {
+      $('crCoin').textContent = `${COINS[state.sym].short} (${state.chartTf})`;
+      $('crPrice').textContent = fmtPx(cur.c);
+      $('crMeta').textContent = `${fmtDate(cur.t, state.chartTf)} · H ${fmtPx(cur.h)} · L ${fmtPx(cur.l)}`;
+    }
   }
 
-  function checkLiveAutoExits(sym, price) {
+  function wireChartControls() {
+    const cv = $('interactiveChart');
+    let dragging = false, dragStartX = 0, startOffset = 0, pinchDist = 0;
+
+    const ptOf = (e) => {
+      const r = cv.getBoundingClientRect();
+      const src = e.touches ? e.touches[0] : e;
+      return { x: src.clientX - r.left, y: src.clientY - r.top };
+    };
+
+    const handleDrawTap = (x, y) => {
+      const g = chartGeom();
+      const idx = g.iOfX(x), price = g.pOfY(y), time = g.slice[idx].t;
+      if (!state.drawStart) {
+        state.drawStart = { t: time, p: price };
+        toast('Ab doosra point tap/click karein line complete karne ke liye');
+      } else {
+        const key = `${state.sym}_${state.chartTf}`;
+        state.userLines[key] = state.userLines[key] || [];
+        state.userLines[key].push({ t1: state.drawStart.t, p1: state.drawStart.p, t2: time, p2: price });
+        saveLines(); state.drawStart = null; state.drawMode = false;
+        $('drawLineBtn').classList.remove('drawing');
+        toast('Aapki trend line ban gayi!');
+      }
+      renderChart();
+    };
+
+    cv.addEventListener('mousedown', (e) => {
+      const p = ptOf(e);
+      if (state.drawMode) return handleDrawTap(p.x, p.y);
+      dragging = true; dragStartX = p.x; startOffset = state.viewOffset;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!state.chartCandles.length) return;
+      if (dragging) {
+        const r = cv.getBoundingClientRect();
+        const dx = e.clientX - r.left - dragStartX;
+        const candlesMoved = Math.round((dx / Math.max(1, r.width - 68)) * state.viewCount);
+        state.viewOffset = Math.max(0, Math.min(state.chartCandles.length - 12, startOffset + candlesMoved));
+        renderChart();
+      } else if (e.target === cv) {
+        const p = ptOf(e), g = chartGeom();
+        state.hoverIdx = g.iOfX(p.x); renderChart();
+      }
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    cv.addEventListener('mouseleave', () => { state.hoverIdx = null; renderChart(); });
+
+    cv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.viewCount = Math.max(12, Math.min(state.chartCandles.length, state.viewCount + (e.deltaY > 0 ? 8 : -8)));
+      renderChart();
+    }, { passive: false });
+
+    // Touch pan & pinch zoom
+    cv.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      } else if (e.touches.length === 1) {
+        const p = ptOf(e);
+        if (state.drawMode) return handleDrawTap(p.x, p.y);
+        dragging = true; dragStartX = p.x; startOffset = state.viewOffset;
+        state.hoverIdx = chartGeom().iOfX(p.x); renderChart();
+      }
+    }, { passive: true });
+    cv.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        const delta = d > pinchDist ? -4 : 4;
+        state.viewCount = Math.max(12, Math.min(state.chartCandles.length, state.viewCount + delta));
+        pinchDist = d; renderChart();
+      } else if (dragging && e.touches.length === 1) {
+        const r = cv.getBoundingClientRect(), p = ptOf(e);
+        const candlesMoved = Math.round(((p.x - dragStartX) / Math.max(1, r.width - 68)) * state.viewCount);
+        state.viewOffset = Math.max(0, Math.min(state.chartCandles.length - 12, startOffset + candlesMoved));
+        state.hoverIdx = chartGeom().iOfX(p.x); renderChart();
+      }
+    }, { passive: true });
+    cv.addEventListener('touchend', () => { dragging = false; pinchDist = 0; });
+
+    $('zoomInBtn').addEventListener('click', () => { state.viewCount = Math.max(12, state.viewCount - 12); renderChart(); });
+    $('zoomOutBtn').addEventListener('click', () => { state.viewCount = Math.min(state.chartCandles.length, state.viewCount + 12); renderChart(); });
+    $('resetViewBtn').addEventListener('click', () => { state.viewOffset = 0; state.viewCount = 55; state.hoverIdx = null; renderChart(); });
+    $('modeLineBtn').addEventListener('click', () => { state.chartMode = 'line'; $('modeLineBtn').classList.add('active'); $('modeCandleBtn').classList.remove('active'); savePrefs(); renderChart(); });
+    $('modeCandleBtn').addEventListener('click', () => { state.chartMode = 'candle'; $('modeCandleBtn').classList.add('active'); $('modeLineBtn').classList.remove('active'); savePrefs(); renderChart(); });
+    $('drawLineBtn').addEventListener('click', () => {
+      state.drawMode = !state.drawMode; state.drawStart = null;
+      $('drawLineBtn').classList.toggle('drawing', state.drawMode);
+      toast(state.drawMode ? 'Chart par pehla point tap karein' : 'Line drawing band');
+    });
+    $('clearLinesBtn').addEventListener('click', () => {
+      delete state.userLines[`${state.sym}_${state.chartTf}`];
+      saveLines(); state.drawStart = null; renderChart(); toast('Lines clear ho gayi');
+    });
+    $('expandChartBtn').addEventListener('click', () => {
+      const exp = $('chartCard').classList.toggle('expanded');
+      $('expandChartBtn').textContent = exp ? '✕' : '⤢';
+      requestAnimationFrame(renderChart);
+    });
+    document.querySelectorAll('#chartTfGroup .ct-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.ctf === state.chartTf);
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#chartTfGroup .ct-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active'); state.chartTf = b.dataset.ctf; state.viewOffset = 0;
+        savePrefs(); syncChartCandles(); renderChart();
+      });
+    });
+  }
+
+  // ==================== PAPER TRADES & PATIENT COACH ====================
+  function startCoinDCXTrade() {
+    const r = state.research; if (!r || r.bias === 'NONE') return;
+    state.trades.unshift({
+      id: 'R' + Date.now(), platform: 'COINDCX', sym: r.sym, side: r.bias,
+      label: `${COINS[r.sym].short} ${r.bias} (${state.style})`,
+      entry: r.entry, sl: r.slPrice, win: r.tgtPrice, invest: r.safeInvest,
+      holdTxt: r.holdTxt, openedAt: Date.now(), status: 'OPEN', pnl: 0,
+    });
+    saveTrades(); renderActiveTrades(); renderHistory();
+    toast(`Paper ${r.bias} start hua (${fmtINR(r.safeInvest, 0)})`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function checkLiveExits(sym, price) {
     let changed = false;
     for (const t of state.trades) {
       if (t.status !== 'OPEN' || t.platform !== 'COINDCX' || t.sym !== sym) continue;
       const isBuy = t.side === 'BUY';
       const hitWin = isBuy ? price >= t.win : price <= t.win;
       const hitSL = isBuy ? price <= t.sl : price >= t.sl;
-      const timeUp = Date.now() >= t.exitAt;
-      if (hitWin || hitSL || timeUp) {
-        const ex = hitWin ? t.win : hitSL ? t.sl : price;
+      if (hitWin || hitSL) {
+        const ex = hitWin ? t.win : t.sl;
         const pct = (isBuy ? (ex - t.entry) : (t.entry - ex)) / t.entry;
-        t.pnl = (t.invest * (t.lev || 1) * pct) - (t.invest * (t.lev || 1) * FEE_PCT);
+        t.pnl = t.invest * pct - t.invest * FEE_PCT;
         t.status = t.pnl >= 0 ? 'WIN' : 'LOSS';
         t.closedAt = Date.now(); changed = true;
-        if (hitWin) { beep('win'); toast(`TARGET HIT ✅ Exit ho gaya: ${fmtSignedINR(t.pnl)}`, 4000); }
-        else if (hitSL) { beep('loss'); toast(`STOP-LOSS HIT ❌ Exit ho gaya: ${fmtSignedINR(t.pnl)}`, 4000); }
-        else { beep('time'); toast(`TIME POORA ⏰ Exit: ${fmtSignedINR(t.pnl)}`, 4000); }
+        beep(hitWin ? 'win' : 'loss');
+        toast(hitWin ? `TARGET HIT ✅ ${fmtSignedINR(t.pnl)}` : `STOP-LOSS HIT ❌ ${fmtSignedINR(t.pnl)}`, 4000);
       }
     }
     if (changed) { saveTrades(); renderHistory(); }
     renderActiveTrades();
   }
 
+  function renderActiveTrades() {
+    const box = $('activeTradeBox'), open = state.trades.filter((t) => t.status === 'OPEN');
+    $('openBadge').style.display = open.length ? 'flex' : 'none';
+    $('openBadge').textContent = String(open.length);
+    if (!open.length) { box.innerHTML = ''; return; }
+    if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+
+    box.innerHTML = open.slice(0, 2).map((t) => {
+      const isLive = t.platform === 'COINDCX';
+      const cmp = isLive ? (state.prices[t.sym] || t.entry) : (t.cmp || t.entry);
+      const isUp = !isLive || t.side === 'BUY';
+      const pnl = isLive
+        ? t.invest * ((isUp ? (cmp - t.entry) : (t.entry - cmp)) / t.entry) - t.invest * FEE_PCT
+        : (cmp - t.entry) * t.qty;
+      const fmt = (v) => isLive ? fmtPx(v) : fmtINR(v, 1);
+
+      let cls = 'live-trade', pill = `HOLD · ${t.holdTxt}`, title = `${t.label} chal raha hai`, desc = `Target ya Stop-Loss aane tak shanti se hold karein. Time elapsed: ${fmtElapsed(Date.now() - t.openedAt)}.`;
+      if ((isUp && cmp >= t.win) || (!isUp && cmp <= t.win)) { cls += ' win'; pill = 'TARGET HIT ✅'; title = 'Profit Book Karein!'; desc = `Net fayda: ${fmtSignedINR(pnl)}.`; }
+      else if ((isUp && cmp <= t.sl) || (!isUp && cmp >= t.sl)) { cls += ' loss'; pill = 'SL HIT ❌'; title = 'Loss Rokein — Exit Karein!'; desc = 'Stop-Loss touch ho gaya hai.'; }
+
+      const span = Math.abs(t.win - t.sl) || 1;
+      const ePct = Math.max(10, Math.min(85, (Math.abs(t.entry - t.sl) / span) * 100));
+      const dPct = Math.max(3, Math.min(97, isUp ? ((cmp - t.sl) / span) * 100 : ((t.sl - cmp) / span) * 100));
+
+      const man = !isLive ? `<div class="lt-manual"><input type="number" step="0.5" data-gi="${esc(t.id)}" value="${cmp}" placeholder="Groww live bhav ₹" /><button class="icon-pill text" data-gc="${esc(t.id)}">Check</button></div>` : '';
+      const btns = isLive
+        ? `<div class="lt-btns"><button class="${pnl >= 0 ? 'exit-green' : 'exit-red'}" data-ex="${esc(t.id)}">Exit Karein (${fmtSignedINR(pnl)})</button></div>`
+        : `<div class="lt-btns"><button class="exit-green" data-ex="${esc(t.id)}" data-h="win">Target Exit</button><button class="exit-red" data-ex="${esc(t.id)}" data-h="sl">SL Exit</button></div>`;
+
+      return `<div class="${cls}">
+        <div class="lt-top"><span class="lt-badge">${esc(pill)}</span><span class="tiny">${esc(t.platform)}</span></div>
+        <div class="lt-title">${title}</div><div class="lt-desc">${desc}</div>
+        <div class="lt-money">
+          <div><span>Lagaya</span><strong>${fmtINR(t.invest, 0)}</strong></div>
+          <div><span>Abhi Hua</span><strong>${fmtINR(Math.max(0, t.invest + pnl), 0)}</strong></div>
+          <div><span>Fayda/Nuksaan</span><strong class="${pnl >= 0 ? 'green' : 'red'}">${fmtSignedINR(pnl)}</strong></div>
+        </div>
+        <div class="lt-track"><div class="lt-entry" style="left:${ePct}%"></div><div class="lt-dot" style="left:${dPct}%"></div></div>
+        <div class="lt-labels"><span class="red">SL ${fmt(t.sl)}</span><span>Entry ${fmt(t.entry)}</span><span class="green">Win ${fmt(t.win)}</span></div>
+        ${man}${btns}
+      </div>`;
+    }).join('');
+
+    box.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => {
+      const t = state.trades.find((x) => x.id === b.dataset.ex); if (!t) return;
+      if (t.platform === 'COINDCX') {
+        const cmp = state.prices[t.sym] || t.entry;
+        t.pnl = t.invest * ((t.side === 'BUY' ? (cmp - t.entry) : (t.entry - cmp)) / t.entry) - t.invest * FEE_PCT;
+      } else {
+        const ex = b.dataset.h === 'win' ? t.win : b.dataset.h === 'sl' ? t.sl : (t.cmp || t.entry);
+        t.pnl = (ex - t.entry) * t.qty;
+      }
+      t.status = t.pnl >= 0 ? 'WIN' : 'LOSS'; t.closedAt = Date.now();
+      saveTrades(); renderActiveTrades(); renderHistory(); toast(`Closed: ${fmtSignedINR(t.pnl)}`);
+    }));
+    box.querySelectorAll('[data-gc]').forEach((b) => b.addEventListener('click', () => {
+      const t = state.trades.find((x) => x.id === b.dataset.gc);
+      const val = +(box.querySelector(`input[data-gi="${b.dataset.gc}"]`)?.value || 0);
+      if (t && val > 0) { t.cmp = val; saveTrades(); renderActiveTrades(); toast('Price updated'); }
+    }));
+  }
+
   function renderHistory() {
     const closed = state.trades.filter((t) => t.status !== 'OPEN');
     const wins = closed.filter((t) => t.pnl > 0), losses = closed.filter((t) => t.pnl <= 0);
     const net = closed.reduce((s, t) => s + (t.pnl || 0), 0);
-    const wr = closed.length ? Math.round((wins.length / closed.length) * 100) : null;
-
-    $('sumWinRate').textContent = wr !== null ? wr + '%' : '--%';
-    $('sumWinRate').className = wr === null ? '' : wr >= 50 ? 'green' : 'red';
-    $('sumCount').textContent = `${wins.length} Jeet · ${losses.length} Haar`;
-    $('sumNetINR').textContent = fmtSignedINR(net);
-    $('sumNetINR').className = net >= 0 ? 'green' : 'red';
-    $('sumStatus').textContent = closed.length < 30 ? `${30 - closed.length} aur trades test karein` : (net > 0 ? 'Profit mein chal raha' : 'Loss mein hai — savdhan!');
-
-    const list = $('historyList');
-    if (!state.trades.length) {
-      list.innerHTML = '<div class="empty">Abhi koi trade nahi liya.<br /><strong>Abhi Ka Signal</strong> tab par jakar test shuru karein.</div>';
-      return;
-    }
-    list.innerHTML = state.trades.slice(0, 60).map((t) => {
-      const isLive = t.platform === 'COINDCX';
-      const cmp = isLive ? (state.prices[t.sym] || t.entry) : (t.cmp || t.entry);
-      const isUp = !isLive || t.side === 'BUY';
-      const livePnl = t.status === 'OPEN'
-        ? (isLive ? (t.invest * (t.lev || 1) * ((isUp ? (cmp - t.entry) : (t.entry - cmp)) / t.entry)) : (cmp - t.entry) * t.qty)
-        : (t.pnl || 0);
-      const pillCls = t.status === 'OPEN' ? 'open' : livePnl >= 0 ? 'win' : 'loss';
-      const pillTxt = t.status === 'OPEN' ? 'CHAL RAHA' : livePnl >= 0 ? 'JEET ✅' : 'HAAR ❌';
-      return `<div class="h-card">
-        <div class="h-top"><strong>${esc(t.label)}</strong><span class="h-pill ${pillCls}">${pillTxt}</span></div>
-        <div class="muted" style="font-size:10.5px;margin-top:2px">${esc(t.platform)} · ${fmtClock(t.openedAt)}</div>
-        <div class="h-nums">
-          <div><span>Lagaya</span><strong>${fmtINR(t.invest, 0)}</strong></div>
-          <div><span>Abhi / Final</span><strong>${fmtINR(Math.max(0, t.invest + livePnl), 0)}</strong></div>
-          <div><span>Fayda / Nuksaan</span><strong class="${livePnl >= 0 ? 'green' : 'red'}">${fmtSignedINR(livePnl)}</strong></div>
-        </div>
-      </div>`;
-    }).join('');
+    $('sumWR').textContent = closed.length ? Math.round((wins.length / closed.length) * 100) + '%' : '--%';
+    $('sumWR').className = !closed.length ? '' : wins.length >= losses.length ? 'green' : 'red';
+    $('sumWL').textContent = `${wins.length} Jeet · ${losses.length} Haar`;
+    $('sumINR').textContent = fmtSignedINR(net);
+    $('sumINR').className = net >= 0 ? 'green' : 'red';
+    $('sumNote').textContent = closed.length < 25 ? `${25 - closed.length} aur trades test karein` : (net > 0 ? 'Profit mein!' : 'Loss mein — sudhar zaroori');
+    $('histList').innerHTML = state.trades.length ? state.trades.slice(0, 60).map((t) => {
+      const isLive = t.platform === 'COINDCX', cmp = isLive ? (state.prices[t.sym] || t.entry) : (t.cmp || t.entry);
+      const pnl = t.status === 'OPEN' ? (isLive ? t.invest * (((t.side === 'BUY' ? (cmp - t.entry) : (t.entry - cmp)) / t.entry)) : (cmp - t.entry) * t.qty) : (t.pnl || 0);
+      const cls = t.status === 'OPEN' ? 'open' : pnl >= 0 ? 'win' : 'loss';
+      return `<div class="h-card"><div class="h-top"><strong>${esc(t.label)}</strong><span class="h-pill ${cls}">${t.status === 'OPEN' ? 'HOLD' : pnl >= 0 ? 'JEET ✅' : 'HAAR ❌'}</span></div>
+        <div class="tiny">${esc(t.platform)} · ${fmtDate(t.openedAt, '1h')}</div>
+        <div class="h-nums"><div><span>Lagaya</span><strong>${fmtINR(t.invest, 0)}</strong></div><div><span>Final</span><strong>${fmtINR(Math.max(0, t.invest + pnl), 0)}</strong></div><div><span>Net ₹</span><strong class="${pnl >= 0 ? 'green' : 'red'}">${fmtSignedINR(pnl)}</strong></div></div></div>`;
+    }).join('') : '<div class="empty">Abhi koi trade nahi liya.</div>';
   }
 
-  // ==================== GROWW PREVIEW ====================
-  function renderGrowwPreview() {
+  // ==================== GROWW GOAL PLANNER ====================
+  function renderGroww() {
     const m = GROWW_LOTS[$('gwMarket').value] || GROWW_LOTS.NIFTY;
-    const buy = +$('gwBuy').value || 0, lots = Math.max(1, +$('gwLots').value || 1);
-    const [slP, winP] = $('gwRisk').value.split(',').map(Number);
-    const qty = m.lot * lots, cost = buy * qty;
-    const sl = Math.max(0.5, buy * (1 - slP)), win = buy * (1 + winP);
-    $('gwCost').textContent = buy > 0 ? fmtINR(cost, 0) : '₹--';
-    $('gwUnits').textContent = `${qty} qty`;
-    $('gwWin').textContent = buy > 0 ? fmtSignedINR((win - buy) * qty) : '+₹--';
-    $('gwWinPx').textContent = buy > 0 ? fmtINR(win, 1) : '--';
-    $('gwLoss').textContent = buy > 0 ? fmtSignedINR(-(buy - sl) * qty) : '-₹--';
-    $('gwSlPx').textContent = buy > 0 ? fmtINR(sl, 1) : '--';
+    const price = +$('gwPrice').value || 0;
+    const oneLotCost = price * m.lot;
+    const maxSafeLots = oneLotCost > 0 ? Math.floor(state.capital / oneLotCost) : 0;
+    const lots = Math.max(1, maxSafeLots);
+    const qty = lots * m.lot, cost = price * qty;
+    const slPts = state.maxLossINR / qty, tgtPts = state.targetINR / qty;
+    const sl = Math.max(0.5, price - slPts), tgt = price + tgtPts;
+    const slPct = price > 0 ? (slPts / price) * 100 : 0;
+    const tgtPct = price > 0 ? (tgtPts / price) * 100 : 0;
+
+    $('gwLots').textContent = maxSafeLots >= 1 ? `${lots} Lot (${qty} qty)` : `0 Lot (Budget Kam)`;
+    $('gwCost').textContent = `Cost: ${fmtINR(cost, 0)}`;
+    $('gwTgt').textContent = price > 0 ? fmtINR(tgt, 1) : '--';
+    $('gwTgtMove').textContent = `+${tgtPct.toFixed(1)}% (+${fmtINR(state.targetINR, 0)})`;
+    $('gwSL').textContent = price > 0 ? fmtINR(sl, 1) : '--';
+    $('gwSLMove').textContent = `-${slPct.toFixed(1)}% (-${fmtINR(state.maxLossINR, 0)})`;
+    $('gwGold').textContent = state.prices.PAXGUSDT ? fmtINR((state.prices.PAXGUSDT * state.usdInr) / 31.1034768 * 10, 0) : '--';
+
+    const v = $('gwVerdict');
+    if (maxSafeLots < 1) {
+      v.className = 'gw-verdict bad';
+      v.innerHTML = `❌ <strong>Is option ka 1 lot ${fmtINR(oneLotCost, 0)} ka hai</strong> — aapka budget ${fmtINR(state.capital, 0)} kam hai. Sasta strike ya zyada capital chahiye.`;
+    } else if (slPct < 5) {
+      v.className = 'gw-verdict bad';
+      v.innerHTML = `⚠️ <strong>Max Haar limit bahut chhoti hai (${slPct.toFixed(1)}%).</strong> Option 1 minute mein ${slPct.toFixed(1)}% hil jaata hai — turant SL hit hoga! Loss limit badhayein ya CoinDCX Spot use karein.`;
+    } else {
+      v.className = 'gw-verdict ok';
+      v.innerHTML = `✅ <strong>1 Lot fit baith raha hai!</strong> Groww mein ₹${price} par buy karke SL <strong>₹${sl.toFixed(1)}</strong> aur Target <strong>₹${tgt.toFixed(1)}</strong> set karein. (${$('gwStyle').value === 'swing' ? 'Swing mein Theta decay ka dhyan rakhein!' : 'Intraday check!'})`;
+    }
+    return { m, price, lots, qty, cost, sl, tgt, maxSafeLots };
   }
 
-  // ==================== LIVE DATA LOOP ====================
+  // ==================== WEBSOCKET + TOOLTIPS + WIRING ====================
   function connectWS(sym) {
     if (state.ws && state.wsSym === sym && state.ws.readyState <= 1) return;
     if (state.ws) try { state.ws.close(); } catch {}
-    clearTimeout(state.wsRetry); state.wsSym = sym;
+    clearTimeout(state.wsTimer); state.wsSym = sym;
     try {
       const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@trade`);
       state.ws = ws; ws.onopen = () => { $('liveDot').className = 'dot ok'; };
@@ -1393,211 +1502,133 @@ html, body {
         try {
           const p = +JSON.parse(e.data).p; if (!Number.isFinite(p)) return;
           state.prices[sym] = p;
-          if (state.candles.length) {
-            const c = state.candles[state.candles.length - 1]; c.c = p; if (p > c.h) c.h = p; if (p < c.l) c.l = p;
+          if (state.chartCandles.length) {
+            const c = state.chartCandles[state.chartCandles.length - 1]; c.c = p; if (p > c.h) c.h = p; if (p < c.l) c.l = p;
           }
-          checkLiveAutoExits(sym, p);
-          if (sym === state.sym) $('livePrice').textContent = fmtCoinINR(p);
+          checkLiveExits(sym, p);
         } catch {}
       };
       ws.onerror = () => { $('liveDot').className = 'dot'; };
-      ws.onclose = () => { if (state.wsSym === sym) state.wsRetry = setTimeout(() => connectWS(sym), 5000); };
+      ws.onclose = () => { if (state.wsSym === sym) state.wsTimer = setTimeout(() => connectWS(sym), 5000); };
     } catch {}
   }
 
-  async function refresh() {
-    const sym = state.sym, tf = state.tf, opt = COINS[sym]?.opt;
-    try {
-      const [kl, hkl, tk, dp, fut, pcr] = await Promise.all([
-        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=80`),
-        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=60`),
-        getJSON(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`),
-        getJSON(`https://api.binance.com/api/v3/depth?symbol=${sym}&limit=20`).catch(() => null),
-        fetchFutures(sym),
-        opt ? fetchOptionsPCR(opt) : Promise.resolve(null),
-      ]);
-      const mk = (a) => a.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }));
-      state.candles = mk(kl); state.prices[sym] = +tk.lastPrice; state.tickers[sym] = tk;
-      if (sym !== 'PAXGUSDT') {
-        getJSON('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT', 6000)
-          .then((gt) => { state.tickers.PAXGUSDT = gt; state.prices.PAXGUSDT = +gt.lastPrice; renderMain(); }).catch(() => {});
-      }
-      state.sig = analyze(state.candles, mk(hkl), dp, fut, pcr, sym);
-      renderMain(); renderChart(); renderActiveTrades(); checkLiveAutoExits(sym, state.prices[sym]);
-      if (!state.ws || state.ws.readyState !== 1) $('liveDot').className = 'dot ok';
-    } catch { $('liveDot').className = 'dot err'; }
-  }
-
-  async function pollOtherOpen() {
-    const syms = new Set(state.trades.filter((t) => t.status === 'OPEN' && t.platform === 'COINDCX' && t.sym !== state.sym).map((t) => t.sym));
-    for (const s of syms) {
-      try { const j = await getJSON(`https://api.binance.com/api/v3/ticker/price?symbol=${s}`, 6000); if (+j.price > 0) { state.prices[s] = +j.price; checkLiveAutoExits(s, +j.price); } } catch {}
-    }
-  }
-
-  // ==================== CURSOR HOVER + MOBILE TOOLTIP SYSTEM ====================
   function wireTooltips() {
     const tip = $('hoverTip');
-    let activeTarget = null;
-    const place = (el, x, y) => {
-      const txt = el.getAttribute('data-tip'); if (!txt) return;
-      tip.textContent = txt; tip.classList.add('show');
-      const rect = el.getBoundingClientRect();
-      const tx = Math.min(window.innerWidth - 270, Math.max(10, (x || rect.left) - 20));
-      const ty = rect.top > 90 ? rect.top - tip.offsetHeight - 8 : rect.bottom + 8;
-      tip.style.left = tx + 'px';
-      tip.style.top = Math.max(8, ty) + 'px';
-    };
     document.addEventListener('mouseover', (e) => {
-      const el = e.target.closest('[data-tip]');
-      if (!el) { tip.classList.remove('show'); activeTarget = null; return; }
-      activeTarget = el; place(el, e.clientX, e.clientY);
+      const el = e.target.closest('[data-tip]'); if (!el) { tip.classList.remove('show'); return; }
+      tip.textContent = el.getAttribute('data-tip'); tip.classList.add('show');
+      const r = el.getBoundingClientRect();
+      tip.style.left = Math.min(window.innerWidth - 270, Math.max(8, r.left)) + 'px';
+      tip.style.top = Math.max(8, r.top > 85 ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px';
     });
-    document.addEventListener('mouseout', (e) => {
-      if (activeTarget && !activeTarget.contains(e.relatedTarget)) { tip.classList.remove('show'); activeTarget = null; }
-    });
-    // Also support long-press / gentle tap-help on phone labels (non-buttons)
-    document.addEventListener('click', (e) => {
-      const el = e.target.closest('[data-tip]');
-      if (el && !['BUTTON', 'INPUT', 'SELECT'].includes(e.target.tagName)) {
-        toast(el.getAttribute('data-tip'), 3200);
-      }
-    });
+    document.addEventListener('mouseout', (e) => { if (!e.target.closest('[data-tip]')) tip.classList.remove('show'); });
   }
 
-  // ==================== WIRING ====================
   function wire() {
-    // Tabs
     document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.tab;
-      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === b.dataset.tab));
       document.querySelectorAll('.nav-btn').forEach((x) => x.classList.toggle('active', x === b));
-      if (id === 'tab-home') { renderActiveTrades(); requestAnimationFrame(renderChart); }
-      if (id === 'tab-hisab') renderHistory();
+      if (b.dataset.tab === 'tab-home') { renderActiveTrades(); requestAnimationFrame(renderChart); }
+      else renderHistory();
     }));
-
-    // App switch
-    document.querySelectorAll('#appSwitch .seg').forEach((b) => b.addEventListener('click', () => {
-      state.app = b.dataset.app; savePrefs(); syncAppUI();
-    }));
-
-    // Coins & Timeframe
+    document.querySelectorAll('#appSwitch .seg').forEach((b) => b.addEventListener('click', () => { state.app = b.dataset.app; savePrefs(); syncUI(); }));
     document.querySelectorAll('#coinGroup .chip').forEach((b) => {
       b.classList.toggle('active', b.dataset.sym === state.sym);
       b.addEventListener('click', () => {
         document.querySelectorAll('#coinGroup .chip').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active'); state.sym = b.dataset.sym; savePrefs(); connectWS(state.sym); refresh();
+        b.classList.add('active'); state.sym = b.dataset.sym; state.viewOffset = 0; savePrefs(); connectWS(state.sym); runFullResearch(state.sym, true);
       });
     });
-    document.querySelectorAll('#timeGroup .chip').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tf === state.tf);
+    document.querySelectorAll('#styleGroup .chip').forEach((b) => {
+      b.classList.toggle('active', b.dataset.style === state.style);
       b.addEventListener('click', () => {
-        document.querySelectorAll('#timeGroup .chip').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active'); state.tf = b.dataset.tf; savePrefs(); refresh();
+        document.querySelectorAll('#styleGroup .chip').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active'); state.style = b.dataset.style; savePrefs();
+        if (state.data[state.sym]) { state.research = evaluateResearch(state.sym); renderVerdict(); renderChart(); }
       });
     });
 
-    // Money input
-    $('investInput').value = state.invest;
-    $('investInput').addEventListener('input', () => {
-      const v = +$('investInput').value; if (v >= 100) { state.invest = v; savePrefs(); renderMain(); }
-    });
-    document.querySelectorAll('#amtPills button').forEach((b) => b.addEventListener('click', () => {
-      state.invest = +b.dataset.amt; $('investInput').value = state.invest; savePrefs(); renderMain();
+    // Goal inputs & presets
+    $('gCapital').value = state.capital; $('gTarget').value = state.targetINR; $('gMaxLoss').value = state.maxLossINR;
+    const onGoalChange = () => {
+      state.capital = Math.max(500, +$('gCapital').value || 5000);
+      state.targetINR = Math.max(50, +$('gTarget').value || 300);
+      state.maxLossINR = Math.max(25, +$('gMaxLoss').value || 150);
+      savePrefs(); renderGoalHint(); renderGroww();
+      if (state.data[state.sym]) { state.research = evaluateResearch(state.sym); renderVerdict(); }
+    };
+    ['gCapital', 'gTarget', 'gMaxLoss'].forEach((id) => $(id).addEventListener('input', onGoalChange));
+    document.querySelectorAll('#goalPresets button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#goalPresets button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const cap = state.capital, p = b.dataset.p;
+      state.maxLossINR = Math.round(cap * (p === 'safe' ? 0.015 : p === 'swing' ? 0.035 : 0.025));
+      state.targetINR = Math.round(state.maxLossINR * (p === 'swing' ? 2.2 : 2.0));
+      $('gTarget').value = state.targetINR; $('gMaxLoss').value = state.maxLossINR;
+      onGoalChange();
     }));
-    $('levSelect').value = String(state.lev);
-    $('levSelect').addEventListener('change', (e) => { state.lev = +e.target.value; savePrefs(); renderMain(); });
 
-    // Start CoinDCX live paper trade
-    $('startTradeBtn').addEventListener('click', () => {
-      const s = state.sig; if (!s || s.side === 'WAIT') return;
-      state.trades.unshift({
-        id: 'C' + Date.now(), platform: 'COINDCX', sym: s.sym, side: s.side,
-        label: `${COINS[s.sym].short} ${s.side} (${s.tf})`,
-        entry: s.entry, sl: s.sl, win: s.win, invest: state.invest, lev: state.lev,
-        openedAt: Date.now(), exitAt: Date.now() + s.maxMin * 60000, status: 'OPEN', pnl: 0,
-      });
-      saveTrades(); renderActiveTrades(); renderHistory();
-      toast(`Paper ${s.side} shuru! Max ${s.maxMin} min tak hold karein.`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    $('reResearchBtn').addEventListener('click', () => runFullResearch(state.sym, true));
+    $('takeTradeBtn').addEventListener('click', startCoinDCXTrade);
+    $('overrideBtn').addEventListener('click', startCoinDCXTrade);
 
-    // Groww form
-    ['gwMarket', 'gwStrike', 'gwBuy', 'gwLots', 'gwTime', 'gwRisk'].forEach((id) => {
-      $(id).addEventListener('input', renderGrowwPreview);
-      $(id).addEventListener('change', renderGrowwPreview);
-    });
+    ['gwMarket', 'gwStrike', 'gwPrice', 'gwStyle'].forEach((id) => { $(id).addEventListener('input', renderGroww); $(id).addEventListener('change', renderGroww); });
     $('startGrowwBtn').addEventListener('click', () => {
-      const m = GROWW_LOTS[$('gwMarket').value] || GROWW_LOTS.NIFTY;
-      const buy = +$('gwBuy').value, lots = Math.max(1, +$('gwLots').value || 1);
-      if (!(buy > 0)) return toast('Buy Bhav ₹ daalein');
-      const [slP, winP] = $('gwRisk').value.split(',').map(Number);
-      const mins = +$('gwTime').value || 30, qty = m.lot * lots;
-      const strike = ($('gwStrike').value || '').trim() || 'Option';
+      const g = renderGroww(); if (g.maxSafeLots < 1) return toast('Budget kam hai — 1 lot nahi aa raha');
       state.trades.unshift({
-        id: 'G' + Date.now(), platform: 'GROWW', sym: $('gwMarket').value, side: 'BUY',
-        label: `${m.name} ${strike} (${lots}L)`,
-        entry: buy, cmp: buy, sl: Math.max(0.5, buy * (1 - slP)), win: buy * (1 + winP),
-        invest: buy * qty, qty, lev: 1,
-        openedAt: Date.now(), exitAt: Date.now() + mins * 60000, status: 'OPEN', pnl: 0,
+        id: 'GW' + Date.now(), platform: 'GROWW', sym: $('gwMarket').value, side: 'BUY',
+        label: `${g.m.name} ${$('gwStrike').value} (${g.lots}L)`,
+        entry: g.price, cmp: g.price, sl: g.sl, win: g.tgt, invest: g.cost, qty: g.qty,
+        holdTxt: $('gwStyle').value === 'swing' ? '1–3 Din' : '1–5 Ghante',
+        openedAt: Date.now(), status: 'OPEN', pnl: 0,
       });
-      saveTrades(); renderActiveTrades(); renderHistory();
-      toast(`Groww Paper Trade shuru! Max ${mins} min tak hold karein.`);
+      saveTrades(); renderActiveTrades(); renderHistory(); toast('Groww paper trade started!');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // Sound, Help, Reset
     $('soundBtn').textContent = state.sound ? '🔔' : '🔇';
-    $('soundBtn').addEventListener('click', () => {
-      state.sound = !state.sound; savePrefs(); $('soundBtn').textContent = state.sound ? '🔔' : '🔇';
-      toast(state.sound ? 'Alert sound ON' : 'Alert sound OFF');
-    });
+    $('soundBtn').addEventListener('click', () => { state.sound = !state.sound; savePrefs(); $('soundBtn').textContent = state.sound ? '🔔' : '🔇'; toast(state.sound ? 'Sound ON' : 'Sound OFF'); });
     $('helpBtn').addEventListener('click', () => { $('helpModal').style.display = 'flex'; });
     $('closeHelpBtn').addEventListener('click', () => { $('helpModal').style.display = 'none'; });
     $('helpModal').addEventListener('click', (e) => { if (e.target === $('helpModal')) $('helpModal').style.display = 'none'; });
-    $('resetBtn').addEventListener('click', () => {
-      if (state.trades.length && confirm('Saare paper trades clear karein?')) {
-        state.trades = []; saveTrades(); renderActiveTrades(); renderHistory(); toast('Sab clear ho gaya');
-      }
-    });
+    $('clearBtn').addEventListener('click', () => { if (state.trades.length && confirm('Saare trades clear karein?')) { state.trades = []; saveTrades(); renderActiveTrades(); renderHistory(); } });
 
-    window.addEventListener('resize', () => { if ($('tab-home').classList.contains('active')) renderChart(); });
+    wireChartControls();
     wireTooltips();
+    window.addEventListener('resize', () => { if ($('tab-home').classList.contains('active')) renderChart(); });
   }
 
-  function syncAppUI() {
+  function syncUI() {
     document.querySelectorAll('#appSwitch .seg').forEach((b) => b.classList.toggle('active', b.dataset.app === state.app));
     $('coindcxPane').style.display = state.app === 'coindcx' ? 'flex' : 'none';
     $('growwPane').style.display = state.app === 'groww' ? 'flex' : 'none';
+    $('modeLineBtn').classList.toggle('active', state.chartMode === 'line');
+    $('modeCandleBtn').classList.toggle('active', state.chartMode === 'candle');
     if (state.app === 'coindcx') requestAnimationFrame(renderChart);
-    else renderGrowwPreview();
+    else renderGroww();
   }
 
   function boot() {
-    loadAll();
+    loadStorage();
     wire();
-    syncAppUI();
-    renderGrowwPreview();
+    syncUI();
+    renderGoalHint();
+    renderGroww();
     renderActiveTrades();
     renderHistory();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    fetchInr();
+    fetchContextOnce().then(() => { if (state.data[state.sym]) { state.research = evaluateResearch(state.sym); renderVerdict(); } });
     connectWS(state.sym);
-    refresh();
-    setInterval(refresh, 15000);
-    setInterval(pollOtherOpen, 10000);
-    setInterval(() => {
-      // Live ticking countdown timer on active trades
-      document.querySelectorAll('[data-tm]').forEach((el) => {
-        const t = state.trades.find((x) => x.id === el.dataset.tm);
-        if (t && t.status === 'OPEN') {
-          const left = t.exitAt - Date.now();
-          el.textContent = `⏱ ${fmtLeft(left)}`;
-          if (left <= 0 && t.platform === 'COINDCX') checkLiveAutoExits(t.sym, state.prices[t.sym] || t.entry);
-        }
-      });
-    }, 1000);
-    setInterval(fetchInr, 10 * 60 * 1000);
+    runFullResearch(state.sym, true);
+    setInterval(() => runFullResearch(state.sym, false), 60000); // Calm 1-minute research refresh (no frantic spam!)
+    setInterval(async () => {
+      const others = new Set(state.trades.filter((t) => t.status === 'OPEN' && t.platform === 'COINDCX' && t.sym !== state.sym).map((t) => t.sym));
+      for (const s of others) {
+        try { const j = await getJSON(`https://api.binance.com/api/v3/ticker/price?symbol=${s}`, 6000); if (+j.price > 0) { state.prices[s] = +j.price; checkLiveExits(s, +j.price); } } catch {}
+      }
+    }, 30000);
+    setInterval(fetchContextOnce, 10 * 60 * 1000);
   }
 
   boot();
