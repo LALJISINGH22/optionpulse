@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="OptionPulse" />
-  <title>OptionPulse — CoinDCX &amp; Groww Paper Coach</title>
+  <title>OptionPulse — Scalping, ₹ Calc &amp; Paper Coach</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -34,12 +34,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 html, body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg); color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
-  font-size: 14px;
-  line-height: 1.4;
-  min-height: 100vh;
+  font-size: 14px; line-height: 1.4; min-height: 100vh;
 }
 
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
@@ -48,38 +45,32 @@ html, body {
 .header {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between;
-  padding: calc(11px + env(safe-area-inset-top)) 14px 11px;
-  background: rgba(9, 11, 16, 0.9);
-  backdrop-filter: blur(14px);
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background: rgba(9, 11, 16, 0.92); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 7px; }
+.brand { display: flex; align-items: center; gap: 6px; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
 .live-dot.ok { background: var(--green); box-shadow: 0 0 9px rgba(34,197,94,0.7); }
 .live-dot.err { background: var(--red); }
-.brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
-.engine-badge {
-  font-size: 10px; font-weight: 700; color: var(--blue);
-  background: var(--blue-bg); border-radius: 99px; padding: 2px 7px;
-}
-.header-right { display: flex; gap: 6px; }
+.brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
+.engine-badge { font-size: 9.5px; font-weight: 700; color: var(--blue); background: var(--blue-bg); border-radius: 99px; padding: 2px 6px; }
+.header-right { display: flex; gap: 5px; align-items: center; }
 
 .ghost-btn {
   border: 1px solid var(--line); background: var(--card); color: var(--text);
-  padding: 6px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  padding: 5px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
-.ghost-btn.icon { width: 30px; padding: 5px 0; font-size: 13px; text-align: center; }
+.ghost-btn.icon { width: 29px; padding: 5px 0; font-size: 12.5px; text-align: center; }
 .ghost-btn.full { width: 100%; border-radius: 12px; padding: 11px; }
 .ghost-btn.red { color: var(--red); }
 .ghost-btn:active { transform: scale(0.96); }
 
 /* Main */
-.main { flex: 1; padding: 12px 13px calc(78px + env(safe-area-inset-bottom)); }
-.view { display: none; flex-direction: column; gap: 11px; }
-.view.active { display: flex; }
-.stack { display: flex; flex-direction: column; gap: 11px; }
-.sub-panel { display: none; flex-direction: column; gap: 11px; }
-.sub-panel.active { display: flex; }
+.main { flex: 1; padding: 11px 12px calc(78px + env(safe-area-inset-bottom)); }
+.view, .sub-panel { display: none; flex-direction: column; gap: 10px; }
+.view.active, .sub-panel.active { display: flex; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
 
 /* Segmented Control */
 .segmented {
@@ -88,14 +79,12 @@ html, body {
 }
 .seg {
   border: none; background: transparent; color: var(--muted);
-  font-size: 12.5px; font-weight: 600; padding: 8px 8px; border-radius: 9px; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; padding: 7px 8px; border-radius: 9px; cursor: pointer;
 }
 .seg.active { background: var(--card-2); color: var(--text); }
 
-/* Horizontal Coin Chips */
-.chip-scroll {
-  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
-}
+/* Coin Chips */
+.chip-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
 .chip-scroll::-webkit-scrollbar { display: none; }
 .c-chip {
   flex: 0 0 auto; border: 1px solid var(--line); background: var(--card);
@@ -104,64 +93,103 @@ html, body {
 }
 .c-chip.active { background: var(--accent); color: #090b10; border-color: var(--accent); }
 
+/* ==================== 5m / 15m SCALPING STRIP ==================== */
+.scalp-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.scalp-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 11px; display: flex; flex-direction: column; gap: 4px;
+}
+.scalp-card.bull { border-color: rgba(34,197,94,0.45); background: linear-gradient(180deg, rgba(34,197,94,0.09), var(--card)); }
+.scalp-card.bear { border-color: rgba(244,63,94,0.45); background: linear-gradient(180deg, rgba(244,63,94,0.09), var(--card)); }
+.scalp-top { display: flex; justify-content: space-between; align-items: center; }
+.scalp-tf { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.4px; }
+.scalp-cd {
+  font-size: 10px; font-weight: 700; color: var(--blue);
+  background: var(--blue-bg); padding: 1px 6px; border-radius: 99px; font-variant-numeric: tabular-nums;
+}
+.scalp-call { font-size: 13.5px; font-weight: 800; color: var(--amber); margin-top: 2px; }
+.scalp-card.bull .scalp-call { color: var(--green); }
+.scalp-card.bear .scalp-call { color: var(--red); }
+.scalp-why { font-size: 10.5px; color: var(--muted); min-height: 15px; }
+.scalp-btn {
+  margin-top: 4px; border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+  border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.scalp-card.bull .scalp-btn:not(:disabled) { background: var(--green-bg); color: var(--green); border-color: rgba(34,197,94,0.4); }
+.scalp-card.bear .scalp-btn:not(:disabled) { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.4); }
+.scalp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* Cards */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 13px; }
 .hero.bull { border-color: rgba(34,197,94,0.42); }
 .hero.bear { border-color: rgba(244,63,94,0.42); }
+
+/* ==================== ₹ PROFIT / LOSS CALCULATOR ==================== */
+.calc-box {
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px; margin-bottom: 10px;
+}
+.calc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; }
+.quick-amt { display: flex; gap: 4px; }
+.quick-amt button {
+  border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; cursor: pointer;
+}
+.quick-amt button.active { background: var(--accent); color: #090b10; border-color: var(--accent); }
+.calc-inputs { display: flex; gap: 6px; margin-bottom: 9px; }
+.calc-inp-wrap {
+  flex: 1; display: flex; align-items: center; gap: 5px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 0 10px;
+}
+.calc-inp-wrap span { color: var(--muted); font-weight: 700; font-size: 13px; }
+.calc-inp-wrap input {
+  width: 100%; border: none; background: transparent; color: var(--text);
+  font-size: 14px; font-weight: 700; padding: 8px 0; outline: none; font-variant-numeric: tabular-nums;
+}
+.lev-select {
+  background: var(--bg); border: 1px solid var(--line); color: var(--text);
+  border-radius: 9px; padding: 0 8px; font-size: 12px; font-weight: 600;
+}
+.calc-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.calc-out div { background: rgba(255,255,255,0.035); border-radius: 9px; padding: 7px 6px; text-align: center; }
+.calc-out span { display: block; font-size: 9.5px; color: var(--muted); }
+.calc-out strong { display: block; font-size: 12.5px; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.calc-out small { display: block; font-size: 9.5px; color: var(--muted); margin-top: 1px; }
 
 /* ==================== LIVE HOLD / EXIT COACH CARD ==================== */
 .coach-card {
   background: linear-gradient(180deg, #151b28, #10141d);
-  border: 1px solid rgba(56,189,248,0.45);
-  border-radius: var(--r);
-  padding: 14px;
-  margin-bottom: 2px;
+  border: 1px solid rgba(56,189,248,0.45); border-radius: var(--r); padding: 13px;
 }
 .coach-card.win { border-color: rgba(34,197,94,0.75); background: linear-gradient(180deg, rgba(34,197,94,0.16), #10141d); }
 .coach-card.loss { border-color: rgba(244,63,94,0.75); background: linear-gradient(180deg, rgba(244,63,94,0.16), #10141d); }
 .coach-card.warn { border-color: rgba(245,158,11,0.7); }
-
 .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.coach-badge {
-  font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
-  padding: 4px 10px; border-radius: 99px; background: var(--blue-bg); color: var(--blue);
-}
+.coach-badge { font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px; padding: 3px 9px; border-radius: 99px; background: var(--blue-bg); color: var(--blue); }
 .coach-card.win .coach-badge { background: var(--green-bg); color: var(--green); }
 .coach-card.loss .coach-badge { background: var(--red-bg); color: var(--red); }
 .coach-card.warn .coach-badge { background: var(--amber-bg); color: var(--amber); }
-
 .coach-timer { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.coach-title { font-size: 14px; font-weight: 800; margin-top: 8px; }
-.coach-msg { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.45; }
+.coach-title { font-size: 14px; font-weight: 800; margin-top: 7px; }
+.coach-msg { font-size: 11.5px; color: #cbd5e1; margin-top: 3px; line-height: 1.45; }
 
-/* Progress Bar SL -> Entry -> Live -> Target */
-.coach-track-wrap { margin: 12px 0 6px; }
+.coach-track-wrap { margin: 11px 0 6px; }
 .coach-track {
   position: relative; height: 10px; border-radius: 99px;
   background: linear-gradient(90deg, rgba(244,63,94,0.38) 0%, rgba(255,255,255,0.12) 40%, rgba(34,197,94,0.42) 100%);
 }
-.coach-entry-mark {
-  position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,0.65);
-}
+.coach-entry-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,0.65); }
 .coach-live-dot {
   position: absolute; top: 50%; transform: translate(-50%, -50%);
   width: 14px; height: 14px; border-radius: 50%; background: #fff;
-  border: 2.5px solid #090b10; box-shadow: 0 0 10px rgba(255,255,255,0.85);
-  transition: left 0.35s ease;
+  border: 2.5px solid #090b10; box-shadow: 0 0 10px rgba(255,255,255,0.85); transition: left 0.35s ease;
 }
-.coach-labels {
-  display: flex; justify-content: space-between; font-size: 10px;
-  color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums;
-}
-
-.coach-nums {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0;
-}
+.coach-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums; }
+.coach-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 9px 0; }
 .coach-nums div { background: rgba(255,255,255,0.04); border-radius: 9px; padding: 7px 8px; }
 .coach-nums span { display: block; font-size: 9.5px; color: var(--muted); }
 .coach-nums strong { font-size: 12px; font-variant-numeric: tabular-nums; }
-
-.coach-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.coach-actions { display: flex; gap: 6px; margin-top: 8px; }
 .coach-actions button {
   flex: 1; border: 1px solid var(--line); background: var(--card-2); color: var(--text);
   border-radius: 9px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -174,49 +202,45 @@ html, body {
   border-radius: 8px; padding: 7px 10px; font-size: 12px;
 }
 
-/* Hero Price & Signal */
+/* Hero */
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .eyebrow { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.45px; }
-.price { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.price { font-size: 29px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .sub-line { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
 .chg { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--card-2); color: var(--muted); }
 .chg.up { background: var(--green-bg); color: var(--green); }
 .chg.down { background: var(--red-bg); color: var(--red); }
 
 .score-pill {
   text-align: center; background: var(--card-2); border: 1px solid var(--line);
-  border-radius: 12px; padding: 7px 11px; min-width: 58px;
+  border-radius: 12px; padding: 7px 11px; min-width: 62px; cursor: pointer; color: var(--text);
 }
 .score-pill strong { display: block; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.score-pill span { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+.score-pill span { font-size: 9px; color: var(--muted); letter-spacing: 0.4px; }
 .score-pill.bull strong { color: var(--green); }
 .score-pill.bear strong { color: var(--red); }
 
-.verdict-block { margin: 13px 0 10px; padding: 11px 13px; border-radius: 12px; background: var(--card-2); }
+.verdict-block { margin: 11px 0 9px; padding: 10px 12px; border-radius: 12px; background: var(--card-2); }
 .hero.bull .verdict-block { background: var(--green-bg); }
 .hero.bear .verdict-block { background: var(--red-bg); }
-.verdict { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+.verdict { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
 .hero.bull .verdict { color: var(--green); }
 .hero.bear .verdict { color: var(--red); }
 .hero.flat .verdict { color: var(--amber); }
-.verdict-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.verdict-hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-/* App Guide Box */
 .app-guide {
-  background: rgba(56,189,248,0.07);
-  border: 1px solid rgba(56,189,248,0.22);
-  border-radius: 11px; padding: 9px 11px; margin-bottom: 10px;
+  background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.22);
+  border-radius: 11px; padding: 8px 10px; margin-bottom: 9px;
 }
-.app-guide-title { font-size: 10.5px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+.app-guide-title { font-size: 10px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
 .app-guide-text { font-size: 11.5px; color: #dbeafe; line-height: 1.45; }
 
-.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
-.lvl { background: var(--card-2); border-radius: 10px; padding: 8px 9px; }
-.lvl span { display: block; font-size: 10px; color: var(--muted); }
-.lvl strong { font-size: 12px; font-variant-numeric: tabular-nums; }
-
-.hold-meta { font-size: 11px; color: var(--muted); margin-bottom: 11px; text-align: center; }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 7px; }
+.lvl { background: var(--card-2); border-radius: 10px; padding: 7px 8px; }
+.lvl span { display: block; font-size: 9.5px; color: var(--muted); }
+.lvl strong { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.hold-meta { font-size: 10.5px; color: var(--muted); margin-bottom: 10px; text-align: center; }
 .hold-meta strong { color: var(--text); }
 
 .green { color: var(--green) !important; }
@@ -244,60 +268,50 @@ html, body {
 .auto-pill input:checked + .auto-track .auto-thumb { transform: translateX(12px); background: var(--green); }
 
 /* Chart */
-.chart-card { padding: 12px 13px; }
+.chart-card { padding: 11px 12px; }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tf-row { display: flex; gap: 3px; }
 .tf { border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 7px; cursor: pointer; }
 .tf.active { background: var(--card-2); color: var(--text); }
-.chart-box { height: 165px; margin-top: 8px; }
+.chart-box { height: 160px; margin-top: 7px; }
 #candleChart { width: 100%; height: 100%; display: block; }
 
 /* Accordion */
 .accordion { padding: 0; overflow: hidden; }
 .accordion summary {
   list-style: none; display: flex; justify-content: space-between; align-items: center;
-  padding: 13px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  padding: 12px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
 }
 .accordion summary::-webkit-details-marker { display: none; }
 .accordion[open] .chev { transform: rotate(180deg); }
 .chev { transition: 0.2s; color: var(--muted); }
-.acc-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 9px; }
-
-.pick-card { background: var(--card-2); border-radius: 12px; padding: 11px; }
-.pick-title { font-size: 12.5px; font-weight: 700; margin: 3px 0 8px; }
+.acc-body { padding: 0 13px 13px; display: flex; flex-direction: column; gap: 8px; }
+.pick-card { background: var(--card-2); border-radius: 12px; padding: 10px; }
+.pick-title { font-size: 12.5px; font-weight: 700; margin: 3px 0 7px; }
 .pick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 .pick-grid span { display: block; font-size: 10px; color: var(--muted); }
 .pick-grid strong { font-size: 12px; font-variant-numeric: tabular-nums; }
-
 .factors { display: flex; flex-direction: column; gap: 5px; }
-.factor {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 7px 10px; background: var(--card-2); border-radius: 9px; font-size: 11.5px;
-}
+.factor { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--card-2); border-radius: 9px; font-size: 11.5px; }
 .factor small { display: block; font-size: 10px; color: var(--muted); }
 .factor b { font-size: 11.5px; font-variant-numeric: tabular-nums; }
 
-/* Guide */
-.guide-card { padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); }
-.guide-title { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
-.guide-steps { padding-left: 17px; font-size: 11.5px; line-height: 1.55; }
-.guide-note { font-size: 10.5px; color: var(--muted); margin-top: 7px; opacity: 0.85; }
+.guide-card { padding: 11px 13px; border-radius: 13px; border: 1px dashed var(--line); color: var(--muted); }
+.guide-title { font-size: 12px; font-weight: 700; color: var(--text); }
+.guide-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; opacity: 0.88; }
 
 /* Results */
 .mini-btns { display: flex; gap: 6px; }
-.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .stat-big { background: var(--card-2); border-radius: 12px; padding: 12px; }
-.stat-big strong { display: block; font-size: 24px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.stat-big strong { display: block; font-size: 22px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .stat-big small { font-size: 10.5px; color: var(--muted); }
-.stats-sub {
-  display: flex; justify-content: space-between; margin-top: 11px; padding-top: 11px;
-  border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted);
-}
+.stats-sub { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
 .stats-sub strong { color: var(--text); }
 
 .list-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 4px; }
 .trades-list { display: flex; flex-direction: column; gap: 8px; }
-.trade { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px; }
+.trade { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; }
 .trade-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .trade-name { font-size: 12.5px; font-weight: 700; }
 .pill { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--card-2); color: var(--muted); }
@@ -307,58 +321,42 @@ html, body {
 .trade-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 .trade-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .trade-row span { display: block; font-size: 9.5px; color: var(--muted); }
-.trade-btns { display: flex; gap: 6px; margin-top: 8px; }
-.trade-btns button {
-  flex: 1; border: 1px solid var(--line); background: var(--card-2); color: var(--text);
-  border-radius: 8px; padding: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
-}
+.empty { text-align: center; padding: 22px 14px; color: var(--muted); font-size: 12px; line-height: 1.55; background: var(--card); border: 1px solid var(--line); border-radius: 13px; }
 
-.empty {
-  text-align: center; padding: 24px 14px; color: var(--muted); font-size: 12px;
-  line-height: 1.55; background: var(--card); border: 1px solid var(--line); border-radius: 13px;
-}
-
-/* Search & Scanner */
+/* Search & Options */
 .search-input, .compact-select, .form select, .form input {
   background: var(--card-2); border: 1px solid var(--line); color: var(--text);
   border-radius: 9px; padding: 8px 10px; font-size: 12.5px; width: 100%;
 }
 .compact-select { width: auto; max-width: 145px; padding: 6px 8px; }
-
 .scan-list { display: flex; flex-direction: column; gap: 7px; }
 .scan-row {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  background: var(--card-2); border: 1px solid var(--line); border-radius: 11px;
-  padding: 10px 12px; cursor: pointer;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; cursor: pointer;
 }
-.scan-row:active { transform: scale(0.99); }
 .scan-left strong { display: block; font-size: 13px; }
 .scan-left small { font-size: 10.5px; color: var(--muted); }
 .scan-right { text-align: right; font-variant-numeric: tabular-nums; }
 .scan-right strong { display: block; font-size: 12.5px; }
 
-/* Options Table */
 .chain-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .chain-stats div { background: var(--card-2); border-radius: 9px; padding: 7px 4px; text-align: center; }
 .chain-stats span { display: block; font-size: 9.5px; color: var(--muted); }
 .chain-stats strong { font-size: 12px; font-variant-numeric: tabular-nums; }
-
 .table-card { padding: 10px; }
 .table-scroll { overflow-x: auto; max-height: 410px; overflow-y: auto; }
 .chain-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
 .chain-table th, .chain-table td { padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--line); }
 .chain-table th { position: sticky; top: 0; background: var(--card); font-size: 9.5px; color: var(--muted); font-weight: 600; }
 .chain-table tbody tr { cursor: pointer; }
-.chain-table tbody tr:hover { background: rgba(255,255,255,0.03); }
 .empty-td { padding: 20px !important; color: var(--muted); }
-
 .g-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
 .g-cell { background: var(--card-2); border-radius: 9px; padding: 8px 10px; }
 .g-cell span { display: block; font-size: 10px; color: var(--muted); }
 .g-cell strong { font-size: 12.5px; }
 
 /* India */
-.gold-price { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.gold-price { font-size: 19px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .form label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--muted); font-weight: 600; }
 .form label.span-2 { grid-column: span 2; }
@@ -367,12 +365,32 @@ html, body {
 .res-box span { display: block; font-size: 10px; color: var(--muted); }
 .res-box strong { font-size: 12.5px; }
 
+/* Guide Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
+  z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+}
+.modal-sheet {
+  width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+  background: #10141d; border: 1px solid var(--line); border-bottom: none;
+  border-radius: 20px 20px 0 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.guide-section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.guide-section h4 { font-size: 13px; margin-bottom: 6px; }
+.guide-section p, .guide-section li { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+.guide-section ul { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.score-legend { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.sl-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 6px 9px; border-radius: 8px; background: var(--card-2); }
+.sl-row strong { white-space: nowrap; }
+.sl-row span { color: #cbd5e1; text-align: right; }
+.warn-box { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.08); }
+
 /* Bottom Nav */
 .nav {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 480px;
-  height: calc(64px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: rgba(9, 11, 16, 0.95); backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
   display: grid; grid-template-columns: repeat(3, 1fr); z-index: 40;
@@ -394,12 +412,12 @@ html, body {
   position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%;
   transform: translateX(-50%) translateY(14px);
   background: #f3f6fb; color: #090b10; padding: 9px 15px; border-radius: 99px;
-  font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 90;
+  font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 120;
   max-width: 92vw; text-align: center;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-@media (max-width: 360px) { .price { font-size: 26px; } }
+@media (max-width: 360px) { .price { font-size: 25px; } }
 
 </style>
 </head>
@@ -413,14 +431,15 @@ html, body {
         <span class="engine-badge" id="engineBadge">0/6</span>
       </div>
       <div class="header-right">
+        <button id="guideBtn" class="ghost-btn" title="Score & User Guide">? Guide</button>
         <button id="soundBtn" class="ghost-btn icon" title="Exit/SL Alert Sound">🔇</button>
-        <button id="currencyBtn" class="ghost-btn">₹ INR</button>
+        <button id="currencyBtn" class="ghost-btn">₹</button>
         <button id="refreshBtn" class="ghost-btn icon" aria-label="Refresh">↻</button>
       </div>
     </header>
 
     <main class="main">
-      <!-- ==================== TAB 1: SIGNAL + LIVE COACH ==================== -->
+      <!-- ==================== TAB 1: SIGNAL + SCALP + COACH ==================== -->
       <section id="tab-signal" class="view active">
 
         <!-- App Mode Switcher: CoinDCX / Groww -->
@@ -429,13 +448,35 @@ html, body {
           <button class="seg" data-mode="groww">Groww Mode</button>
         </div>
 
-        <!-- LIVE HOLD / EXIT COACH (Shown automatically when user has an active trade!) -->
+        <!-- LIVE HOLD / EXIT COACH (Auto-shows when trade is OPEN) -->
         <div id="coachContainer"></div>
 
         <!-- CoinDCX Live Section -->
         <div id="coindcxSection" class="stack">
           <!-- Scrollable All Markets Chips -->
           <div class="chip-scroll" id="coinChips"></div>
+
+          <!-- QUICK SCALPING CARDS (5m & 15m Live Candles + Countdown!) -->
+          <div class="scalp-row">
+            <div class="scalp-card" id="scalp5Card" data-scalp-tf="5m">
+              <div class="scalp-top">
+                <span class="scalp-tf">5m SCALP</span>
+                <span class="scalp-cd" id="scalp5Cd">--:--</span>
+              </div>
+              <div class="scalp-call" id="scalp5Call">Scanning...</div>
+              <div class="scalp-why" id="scalp5Why">Live candle check</div>
+              <button class="scalp-btn" id="scalp5Btn" disabled>Wait</button>
+            </div>
+            <div class="scalp-card" id="scalp15Card" data-scalp-tf="15m">
+              <div class="scalp-top">
+                <span class="scalp-tf">15m SCALP</span>
+                <span class="scalp-cd" id="scalp15Cd">--:--</span>
+              </div>
+              <div class="scalp-call" id="scalp15Call">Scanning...</div>
+              <div class="scalp-why" id="scalp15Why">Live candle check</div>
+              <button class="scalp-btn" id="scalp15Btn" disabled>Wait</button>
+            </div>
+          </div>
 
           <!-- Hero Verdict Card -->
           <div class="card hero" id="heroCard">
@@ -448,18 +489,61 @@ html, body {
                   <span class="chg" id="liveChange">--%</span>
                 </div>
               </div>
-              <div class="score-pill" id="scorePill">
+              <button class="score-pill" id="scorePill" title="Score ka matlab samjhein">
                 <strong id="signalScore">0</strong>
-                <span id="scoreAgree">0/6</span>
-              </div>
+                <span id="scoreAgree">0/6 · ?</span>
+              </button>
             </div>
 
             <div class="verdict-block">
               <div class="verdict" id="signalVerdict">Scanning 6 sources...</div>
-              <div class="verdict-hint" id="signalHint">Binance, Futures, Delta India, Deribit &amp; Sentiment check ho raha hai.</div>
+              <div class="verdict-hint" id="signalHint">Multiple engines check ho rahe hain.</div>
             </div>
 
-            <!-- Action Guide for CoinDCX -->
+            <!-- ALWAYS-VISIBLE ₹ PROFIT / LOSS CALCULATOR -->
+            <div class="calc-box">
+              <div class="calc-head">
+                <span class="eyebrow">Kitne ₹ lagayein?</span>
+                <div class="quick-amt" id="quickAmt">
+                  <button data-amt="1000">1K</button>
+                  <button data-amt="5000">5K</button>
+                  <button data-amt="10000">10K</button>
+                  <button data-amt="25000">25K</button>
+                </div>
+              </div>
+              <div class="calc-inputs">
+                <label class="calc-inp-wrap">
+                  <span>₹</span>
+                  <input id="investInput" type="number" min="100" step="100" value="5000" />
+                </label>
+                <select id="levSelect" class="lev-select" title="Leverage (CoinDCX Futures)">
+                  <option value="1">1x Spot</option>
+                  <option value="2">2x</option>
+                  <option value="3">3x</option>
+                  <option value="5">5x</option>
+                  <option value="10">10x</option>
+                </select>
+              </div>
+              <div class="calc-out">
+                <div>
+                  <span>Win par milega</span>
+                  <strong class="green" id="calcWinAmt">+₹--</strong>
+                  <small id="calcWinTot">Total: --</small>
+                </div>
+                <div>
+                  <span>SL par jayega</span>
+                  <strong class="red" id="calcLossAmt">-₹--</strong>
+                  <small id="calcLossTot">Left: --</small>
+                </div>
+                <div>
+                  <span>Est. Qty</span>
+                  <strong id="calcQty">--</strong>
+                  <small id="calcFeeNote">Fee incl.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- CoinDCX Step-by-Step Guide -->
             <div class="app-guide" id="coindcxGuide">
               <div class="app-guide-title">CoinDCX mein kaise lagayein?</div>
               <div class="app-guide-text" id="coindcxGuideText">Loading live setup...</div>
@@ -481,7 +565,7 @@ html, body {
             </div>
 
             <div class="hold-meta" id="holdWindowMeta">
-              Est. hold time: <strong>--</strong> · HTF 1h: <strong id="htfTag">--</strong> · F&amp;G: <strong id="fngTag">--</strong>
+              Est. hold: <strong>--</strong> · 1h: <strong id="htfTag">--</strong> · F&amp;G: <strong id="fngTag">--</strong>
             </div>
 
             <div class="action-row">
@@ -512,7 +596,7 @@ html, body {
           <!-- Collapsible: All 6 Engines & Option Pick -->
           <details class="card accordion">
             <summary>
-              <span>Sab 6 data engines &amp; option strike dekhein</span>
+              <span>Score kaise bana? (6 engines &amp; strike)</span>
               <span class="chev">▾</span>
             </summary>
             <div class="acc-body">
@@ -536,9 +620,9 @@ html, body {
         <div id="growwSection" class="stack" style="display:none">
           <div class="card hero">
             <div class="eyebrow">Groww · NSE &amp; MCX Paper Coach</div>
-            <div class="verdict" style="margin:6px 0 4px;font-size:17px">Groww Trade Guide &amp; Monitor</div>
+            <div class="verdict" style="margin:6px 0 4px;font-size:17px">Groww ₹ Profit Calc &amp; Coach</div>
             <div class="muted" style="margin-bottom:12px">
-              Groww mein koi paid API connect kiye bina: apna option price daalein — app batayega <strong>kab tak hold karein</strong>, <strong>kab SL exit karein</strong>, aur <strong>kab Stop-Win book karein</strong>.
+              Apna strike aur buy price daalein — app turant batayega <strong>kitne ₹ lagenge, kitna milega, kab hold karein</strong> aur <strong>kab exit karein</strong>.
             </div>
 
             <div class="form">
@@ -557,13 +641,13 @@ html, body {
                 </select>
               </label>
               <label>Strike + Type
-                <input id="gwStrike" type="text" placeholder="e.g. 24500 CE" />
+                <input id="gwStrike" type="text" placeholder="e.g. 24500 CE" value="24500 CE" />
               </label>
               <label>Lots (Qty)
                 <input id="gwQty" type="number" min="1" step="1" value="1" />
               </label>
               <label>Buy Price (₹)
-                <input id="gwBuyPrice" type="number" step="0.05" placeholder="e.g. 120" />
+                <input id="gwBuyPrice" type="number" step="0.05" placeholder="e.g. 120" value="120" />
               </label>
               <label>Risk Plan
                 <select id="gwPlan">
@@ -574,12 +658,33 @@ html, body {
               </label>
             </div>
 
-            <div class="app-guide" id="growwGuideBox" style="margin-top:12px">
+            <!-- Live Groww ₹ Preview -->
+            <div class="calc-box" style="margin-top:12px">
+              <div class="calc-out">
+                <div>
+                  <span>Total Investment</span>
+                  <strong id="gwCostAmt">₹--</strong>
+                  <small id="gwLotInfo">1 lot</small>
+                </div>
+                <div>
+                  <span>Win par milega</span>
+                  <strong class="green" id="gwWinAmt">+₹--</strong>
+                  <small id="gwWinPrice">Target: --</small>
+                </div>
+                <div>
+                  <span>SL par jayega</span>
+                  <strong class="red" id="gwLossAmt">-₹--</strong>
+                  <small id="gwSLPrice">SL: --</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-guide" id="growwGuideBox" style="margin-top:10px">
               <div class="app-guide-title">Groww Step-by-Step</div>
               <div class="app-guide-text" id="growwGuideText">
-                1. Groww app kholein → Option Chain<br />
-                2. Apna Strike &amp; Buy Price upar bharein<br />
-                3. Button dabate hi Live Coach SL &amp; Stop-Win batayega.
+                1. Groww kholein → Option Chain → Strike select karein<br />
+                2. Upar live Buy Price bharein → SL &amp; Win ₹ dekhein<br />
+                3. Button dabate hi Coach batayega kab hold/exit karein.
               </div>
             </div>
 
@@ -600,16 +705,14 @@ html, body {
           </div>
         </div>
 
-        <!-- Simple 3-Step Helper -->
-        <div class="guide-card">
-          <div class="guide-title">Simple Rule (Paper Test)</div>
-          <ol class="guide-steps">
-            <li><strong>BUY</strong> dikhe tab hi <em>"Maine Buy Kiya"</em> dabayein.</li>
-            <li>Upar <strong>Coach Card</strong> batayega: <strong>HOLD (rukiye)</strong> ya <strong>EXIT</strong>.</li>
-            <li><strong>Results</strong> tab mein 50+ trades ka asli Win Rate check karein.</li>
-          </ol>
-          <div class="guide-note">
-            Official public APIs (Binance Spot + Futures, Delta India, Deribit, F&amp;G). Koi 90% guarantee nahi.
+        <!-- Quick Hint Footer -->
+        <div class="guide-card" id="openGuideBanner" style="cursor:pointer">
+          <div class="row-between">
+            <div class="guide-title" style="margin:0">📖 Score &amp; App User Guide padhein</div>
+            <span class="muted">Tap ›</span>
+          </div>
+          <div class="guide-note" style="margin-top:4px">
+            Score (-100 se +100), 5m/15m scalping, ₹ profit calculation aur R ka matlab simple Hinglish mein samjhein.
           </div>
         </div>
       </section>
@@ -641,9 +744,9 @@ html, body {
               <small id="scRecord">0W · 0L</small>
             </div>
             <div class="stat-big">
-              <span class="eyebrow">Net Result</span>
-              <strong id="scNetR">0.00R</strong>
-              <small id="scPF">PF: --</small>
+              <span class="eyebrow">Paper P&amp;L</span>
+              <strong id="scNetINR">₹0</strong>
+              <small id="scNetR">0.00R · PF: --</small>
             </div>
           </div>
 
@@ -660,8 +763,8 @@ html, body {
         </div>
         <div id="tradesList" class="trades-list">
           <div class="empty">
-            Abhi koi trade start nahi hua.<br />
-            <strong>Signal</strong> tab par <strong>Buy</strong> ya <strong>Auto ON</strong> karein.
+            Abhi koi trade test nahi hua.<br />
+            <strong>Signal</strong> tab par <strong>Buy</strong> ya <strong>5m/15m Scalp</strong> dabayein.
           </div>
         </div>
       </section>
@@ -681,14 +784,14 @@ html, body {
               <input id="coinSearch" type="search" class="search-input" placeholder="Search coin (BTC, SOL, XRP, Gold...)" />
               <button id="scanAllBtn" class="ghost-btn">Scan</button>
             </div>
-            <div class="muted" id="scanStatus" style="margin-bottom:8px">Tap any coin to open its Signal &amp; Coach.</div>
+            <div class="muted" id="scanStatus" style="margin-bottom:8px">Tap any coin to open its Signal &amp; Scalp Coach.</div>
             <div id="scannerList" class="scan-list">
               <div class="empty">Scanning all live coins...</div>
             </div>
           </div>
         </div>
 
-        <!-- ALL OPTIONS (Delta Exchange India — ALL strikes & expiries!) -->
+        <!-- ALL OPTIONS (Delta India — ALL strikes & expiries) -->
         <div id="panel-options" class="sub-panel">
           <div class="card">
             <div class="row-between" style="margin-bottom:8px">
@@ -701,7 +804,7 @@ html, body {
               </select>
             </div>
             <div class="row-between" style="margin-bottom:10px;gap:6px">
-              <input id="optSearch" type="search" class="search-input" placeholder="Search strike (e.g. 47000, C-BTC...)" />
+              <input id="optSearch" type="search" class="search-input" placeholder="Search strike (47000, C-BTC...)" />
               <select id="optSideFilter" class="compact-select" style="max-width:84px">
                 <option value="ALL">All</option>
                 <option value="C">Call</option>
@@ -822,26 +925,77 @@ html, body {
     </nav>
   </div>
 
+  <!-- USER GUIDE & SCORE EXPLAINER MODAL -->
+  <div id="guideModal" class="modal-backdrop" style="display:none">
+    <div class="modal-sheet">
+      <div class="row-between" style="margin-bottom:10px">
+        <strong style="font-size:15px">📖 OptionPulse User Guide</strong>
+        <button id="closeGuideBtn" class="ghost-btn">Close</button>
+      </div>
+
+      <div class="guide-section">
+        <h4>1. Ye Score (-100 se +100) kya batata hai?</h4>
+        <p>App 6 alag live sources ko milakar ek number deta hai:</p>
+        <div class="score-legend">
+          <div class="sl-row green"><strong>+60 se +100</strong><span>Strong UPAR (BUY / CALL) — zyada engines bullish</span></div>
+          <div class="sl-row green"><strong>+38 se +59</strong><span>BUY / CALL Bias — achha upar ka chance</span></div>
+          <div class="sl-row amber"><strong>-37 se +37</strong><span>WAIT (Sideways) — abhi buy mat karein!</span></div>
+          <div class="sl-row red"><strong>-38 se -59</strong><span>SELL / PUT Bias — neeche ka chance</span></div>
+          <div class="sl-row red"><strong>-60 se -100</strong><span>Strong NEECHE (SELL / PUT) — zyada engines bearish</span></div>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <h4>2. 5m / 15m Scalping kaise use karein?</h4>
+        <p><strong>5m Scalp</strong> aur <strong>15m Scalp</strong> cards live candle countdown ke saath dikhate hain ki chhoti move mein market upar ya neeche ki taraf jhuk raha hai:</p>
+        <ul>
+          <li><strong>ABHI BUY (Upar ▲):</strong> Fast EMA + green buyer flow + order book support strong hai.</li>
+          <li><strong>ABHI SELL (Neeche ▼):</strong> Sellers pressure zyada hai (short / put bias).</li>
+          <li><strong>RUKIYE:</strong> Direction clear nahi — jabardasti trade mat lein.</li>
+          <li><em>Tip:</em> Scalp card par tap karke direct <strong>Paper Coach</strong> start kar sakte hain.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h4>3. Har engine kya check karta hai?</h4>
+        <ul>
+          <li><strong>1h Big Trend:</strong> Bada trend upar hai ya neeche (fakeout rokta hai).</li>
+          <li><strong>EMA 9/21 &amp; VWAP:</strong> Price avg level se upar hai ya neeche.</li>
+          <li><strong>RSI (14):</strong> Strength + overbought/oversold warning.</li>
+          <li><strong>Spot Flow &amp; Order Book:</strong> Abhi real market buyers zyada hain ya sellers.</li>
+          <li><strong>Futures Data:</strong> Funding rate + crowd Long/Short ratio (squeeze risk!).</li>
+          <li><strong>Delta India &amp; Deribit PCR:</strong> Options traders Call zyada le rahe hain ya Put.</li>
+          <li><strong>Fear &amp; Greed (0–100):</strong> Market darr mein hai (low) ya lalach mein (high).</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h4>4. ₹ Profit Calculator &amp; "R" ka matlab</h4>
+        <p>Upar <strong>₹5,000</strong> (ya jo bhi aap daalein) set karte hi app batata hai ki target hit par kitne ₹ milenge aur SL hit par kitne ₹ katenge (0.10% fee buffer kaat kar).</p>
+        <p><strong>Example:</strong> Agar SL par risk <code>₹100</code> hai, toh <code>-1.0R = -₹100</code> loss aur <code>+1.6R = +₹160</code> profit.</p>
+      </div>
+
+      <div class="guide-section warn-box">
+        <h4>⚠️ Zaroori Sach (Imandaar Baat)</h4>
+        <p>Koi bhi app ya AI <strong>90% guaranteed prediction</strong> nahi de sakta. Pehle <strong>Results</strong> tab mein kam se kam <strong>50–100 live paper trades</strong> check karein — agar tab bhi net ₹ profit positive rahe, tabhi chhota real risk sochein.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
   <script>
-/* OptionPulse v2 — Multi-Engine Live Scanner, All Options Browser & CoinDCX/Groww Hold/Exit Coach
- * 100% Free, Legal, Official Public APIs (zero API key, CORS-verified):
- *   1. Binance Spot REST + WebSocket (9 live pairs incl. Gold PAXG)
- *   2. Binance Higher-Timeframe (1h) Trend Filter
- *   3. Binance Futures Public Data (Funding Rate, Open Interest, Long/Short Ratio, Taker Ratio)
- *   4. Delta Exchange India Public API (ALL BTC & ETH Options + Greeks)
- *   5. Deribit Public API v2 (Cross-Exchange PCR & Avg IV Confirmation)
- *   6. Alternative.me Crypto Fear & Greed Index
- *   7. Open Exchange Rates (USD/INR)
+/* OptionPulse v3 — 5m/15m Live Scalping, Always-On ₹ Profit Calc, User Guide & CoinDCX/Groww Coach
+ * Official public CORS APIs (zero key):
+ *   Binance Spot + WS, Binance 1h HTF, Binance Futures, Delta Exchange India, Deribit, Alternative.me F&G, Open ER USD/INR.
  */
 (() => {
   'use strict';
 
   const STORAGE_KEY = 'optionpulse_trades_v2';
-  const OLD_STORAGE_KEY = 'optionpulse_trades_v1';
-  const PREFS_KEY = 'optionpulse_prefs_v2';
+  const PREFS_KEY = 'optionpulse_prefs_v3';
   const SIGNAL_THRESHOLD = 38;
-  const FEE_PCT = 0.001; // 0.10% conservative fee/slippage
+  const SCALP_THRESHOLD = 32;
+  const FEE_PCT = 0.001; // 0.10% conservative fee/slippage round-trip
   const AUTOLOG_COOLDOWN_MS = 10 * 60 * 1000;
   const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -871,36 +1025,37 @@ html, body {
   };
 
   const state = {
-    appMode: 'coindcx', // coindcx | groww
+    appMode: 'coindcx',
     symbol: 'BTCUSDT',
     tf: '5m',
     currency: 'INR',
+    investINR: 5000,
+    leverage: 1,
     autoLog: false,
     soundOn: false,
     resFilter: 'ALL',
     usdInr: 92.6,
-    fng: null, // { value, label }
+    fng: null,
     prices: {},
     tickers: {},
     candles: [],
-    htfBias: 0, // +1 bull, -1 bear, 0 flat
+    htfBias: 0,
     depth: null,
-    futures: {}, // { BTCUSDT: { funding, oi, lsRatio, longAcc, takerRatio, ts } }
+    futures: {},
     chainAsset: 'BTC',
     chainData: { BTC: null, ETH: null },
-    deribit: { BTC: null, ETH: null }, // { pcr, avgIV, count, ts }
+    deribit: { BTC: null, ETH: null },
     expiryFilter: 'ALL',
     signal: null,
+    scalp: { '5m': null, '15m': null },
     scanResults: [],
     indiaCalc: null,
-    selectedOpt: null,
     trades: [],
     ws: null,
     wsSym: null,
     wsTimer: null,
     lastAutoAt: {},
     toastTimer: null,
-    alertedIds: new Set(),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -911,7 +1066,7 @@ html, body {
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    state.toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
   }
 
   function alertUser(type) {
@@ -919,8 +1074,7 @@ html, body {
     try {
       if (navigator.vibrate) navigator.vibrate(type === 'win' ? [120, 60, 120] : [260]);
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.connect(gain); gain.connect(ctx.destination);
       osc.frequency.value = type === 'win' ? 880 : 320;
       gain.gain.value = 0.08;
@@ -935,12 +1089,17 @@ html, body {
   function fmtINR(v, d = 0) {
     return Number.isFinite(v) ? '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }) : '--';
   }
+  function fmtSignedINR(v) {
+    if (!Number.isFinite(v)) return '--';
+    const abs = Math.abs(v);
+    const str = abs.toLocaleString('en-IN', { minimumFractionDigits: abs < 100 ? 1 : 0, maximumFractionDigits: abs < 100 ? 1 : 0 });
+    return (v >= 0 ? '+₹' : '-₹') + str;
+  }
   function fmtPrice(usd, sym = state.symbol) {
     if (!Number.isFinite(usd)) return '--';
     if (state.currency === 'INR') {
       const inr = usd * state.usdInr;
-      const d = inr > 5000 ? 0 : inr > 100 ? 1 : 2;
-      return fmtINR(inr, d);
+      return fmtINR(inr, inr > 5000 ? 0 : inr > 100 ? 1 : 2);
     }
     return fmtUSD(usd, COIN_MAP[sym]?.dec ?? 2);
   }
@@ -953,10 +1112,8 @@ html, body {
   function fmtDur(ms) {
     const s = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
-    return `${String(m).padStart(2, '0')}m ${String(sec).padStart(2, '0')}s`;
+    return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${String(m).padStart(2, '0')}m ${String(sec).padStart(2, '0')}s`;
   }
-
   function setStatus(kind) {
     $('liveDot').className = 'live-dot' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
   }
@@ -968,15 +1125,13 @@ html, body {
       if (p.symbol && COIN_MAP[p.symbol]) state.symbol = p.symbol;
       if (['5m', '15m', '1h'].includes(p.tf)) state.tf = p.tf;
       if (p.currency === 'USD' || p.currency === 'INR') state.currency = p.currency;
+      if (+p.investINR >= 100) state.investINR = +p.investINR;
+      if ([1, 2, 3, 5, 10].includes(+p.leverage)) state.leverage = +p.leverage;
       if (typeof p.autoLog === 'boolean') state.autoLog = p.autoLog;
       if (typeof p.soundOn === 'boolean') state.soundOn = p.soundOn;
     } catch {}
     try {
-      let t = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (!t) {
-        const old = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) || '[]');
-        t = Array.isArray(old) ? old.map((x) => ({ ...x, platform: x.mode === 'INDIA' ? 'GROWW' : 'COINDCX' })) : [];
-      }
+      const t = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       state.trades = Array.isArray(t) ? t : [];
     } catch { state.trades = []; }
   }
@@ -984,13 +1139,12 @@ html, body {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({
         appMode: state.appMode, symbol: state.symbol, tf: state.tf,
-        currency: state.currency, autoLog: state.autoLog, soundOn: state.soundOn,
+        currency: state.currency, investINR: state.investINR, leverage: state.leverage,
+        autoLog: state.autoLog, soundOn: state.soundOn,
       }));
     } catch {}
   }
-  function saveTrades() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.trades)); } catch {}
-  }
+  function saveTrades() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.trades)); } catch {} }
 
   // ==================== MATH & INDICATORS ====================
   function ema(arr, period) {
@@ -999,10 +1153,7 @@ html, body {
     const k = 2 / (period + 1);
     let prev = arr.slice(0, period).reduce((a, b) => a + b, 0) / period;
     out[period - 1] = prev;
-    for (let i = period; i < arr.length; i++) {
-      prev = arr[i] * k + prev * (1 - k);
-      out[i] = prev;
-    }
+    for (let i = period; i < arr.length; i++) { prev = arr[i] * k + prev * (1 - k); out[i] = prev; }
     return out;
   }
   function rsi14(closes) {
@@ -1012,8 +1163,7 @@ html, body {
     let ag = g / p, al = l / p;
     for (let i = p + 1; i < closes.length; i++) {
       const d = closes[i] - closes[i - 1];
-      ag = (ag * (p - 1) + (d > 0 ? d : 0)) / p;
-      al = (al * (p - 1) + (d < 0 ? -d : 0)) / p;
+      ag = (ag * (p - 1) + (d > 0 ? d : 0)) / p; al = (al * (p - 1) + (d < 0 ? -d : 0)) / p;
     }
     return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
   }
@@ -1054,6 +1204,69 @@ html, body {
     return { price: Math.max(0.05, price), delta, gamma: normPDF(d1) / (S * sigma * sT), theta: thetaY / 365, vega: (S * normPDF(d1) * sT) / 100 };
   }
 
+  // ==================== ₹ PROFIT CALCULATOR ====================
+  function calcRupeeOutcome(entry, sl, target, dir, investINR = state.investINR, lev = state.leverage) {
+    if (!(entry > 0 && sl > 0 && target > 0 && investINR > 0)) return null;
+    const isBull = dir !== 'BEARISH';
+    const exposure = investINR * lev;
+    const feeINR = exposure * FEE_PCT;
+    const winMovePct = Math.abs(target - entry) / entry;
+    const slMovePct = Math.abs(entry - sl) / entry;
+    const rawWin = exposure * winMovePct - feeINR;
+    const rawLoss = exposure * slMovePct + feeINR;
+    const winINR = isBull ? rawWin : rawWin; // profit at target either side
+    const qty = (exposure / state.usdInr) / entry;
+    return {
+      investINR, lev, exposure, feeINR,
+      winINR,
+      lossINR: rawLoss,
+      winTotal: Math.max(0, investINR + winINR),
+      lossTotal: Math.max(0, investINR - rawLoss),
+      qty,
+    };
+  }
+
+  function renderInvestCalc() {
+    document.querySelectorAll('#quickAmt button').forEach((b) =>
+      b.classList.toggle('active', +b.dataset.amt === state.investINR)
+    );
+    const s = state.signal;
+    if (!s) return;
+    const dir = s.dir === 'BEARISH' ? 'BEARISH' : 'BULLISH';
+    const r = calcRupeeOutcome(s.entry, s.sl, s.t1, dir);
+    if (!r) return;
+    $('calcWinAmt').textContent = fmtSignedINR(r.winINR);
+    $('calcWinTot').textContent = `Total: ${fmtINR(r.winTotal, 0)}`;
+    $('calcLossAmt').textContent = fmtSignedINR(-r.lossINR);
+    $('calcLossTot').textContent = `Left: ${fmtINR(r.lossTotal, 0)}`;
+    const qDec = r.qty < 0.01 ? 5 : r.qty < 1 ? 4 : r.qty < 100 ? 2 : 1;
+    $('calcQty').textContent = `${r.qty.toFixed(qDec)} ${COIN_MAP[s.symbol]?.short || ''}`;
+    $('calcFeeNote').textContent = `${r.lev}x · Fee ~${fmtINR(r.feeINR, 0)}`;
+  }
+
+  function renderGrowwCalcPreview() {
+    const key = $('gwPreset').value;
+    const p = PRESETS[key] || PRESETS.NIFTY;
+    const qty = Math.max(1, +$('gwQty').value || 1);
+    const buy = +$('gwBuyPrice').value || 0;
+    const plan = $('gwPlan').value;
+    const slPct = plan === 'safe' ? 0.20 : plan === 'swing' ? 0.30 : 0.25;
+    const winPct = plan === 'safe' ? 0.35 : plan === 'swing' ? 0.70 : 0.45;
+    const totalUnits = p.lot * qty;
+    const cost = buy * totalUnits;
+    const sl = Math.max(0.1, buy * (1 - slPct));
+    const win = buy * (1 + winPct);
+    const winAmt = (win - buy) * totalUnits;
+    const lossAmt = (buy - sl) * totalUnits;
+
+    $('gwCostAmt').textContent = buy > 0 ? fmtINR(cost, 0) : '₹--';
+    $('gwLotInfo').textContent = `${qty}L × ${p.lot}`;
+    $('gwWinAmt').textContent = buy > 0 ? fmtSignedINR(winAmt) : '+₹--';
+    $('gwWinPrice').textContent = buy > 0 ? `Win @ ${fmtINR(win, 1)}` : 'Target: --';
+    $('gwLossAmt').textContent = buy > 0 ? fmtSignedINR(-lossAmt) : '-₹--';
+    $('gwSLPrice').textContent = buy > 0 ? `SL @ ${fmtINR(sl, 1)}` : 'SL: --';
+  }
+
   // ==================== API FETCHERS ====================
   async function getJSON(url, ms = 10000) {
     const ctrl = new AbortController();
@@ -1064,26 +1277,15 @@ html, body {
       return await r.json();
     } finally { clearTimeout(timer); }
   }
-
   async function fetchInr() {
-    try {
-      const d = await getJSON('https://open.er-api.com/v6/latest/USD', 8000);
-      if (d?.rates?.INR) state.usdInr = d.rates.INR;
-    } catch {}
+    try { const d = await getJSON('https://open.er-api.com/v6/latest/USD', 8000); if (d?.rates?.INR) state.usdInr = d.rates.INR; } catch {}
   }
-
   async function fetchFNG() {
-    try {
-      const d = await getJSON('https://api.alternative.me/fng/?limit=1', 7000);
-      const x = d?.data?.[0];
-      if (x) state.fng = { value: +x.value, label: x.value_classification };
-    } catch {}
+    try { const d = await getJSON('https://api.alternative.me/fng/?limit=1', 7000); const x = d?.data?.[0]; if (x) state.fng = { value: +x.value, label: x.value_classification }; } catch {}
   }
-
   async function fetchFutures(sym) {
     if (!COIN_MAP[sym]?.fut) return null;
-    const cached = state.futures[sym];
-    if (cached && Date.now() - cached.ts < 30000) return cached;
+    const c = state.futures[sym]; if (c && Date.now() - c.ts < 30000) return c;
     try {
       const [prem, oi, ls, tk] = await Promise.all([
         getJSON(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${sym}`, 6000).catch(() => null),
@@ -1091,151 +1293,80 @@ html, body {
         getJSON(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=15m&limit=2`, 6000).catch(() => null),
         getJSON(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${sym}&period=15m&limit=2`, 6000).catch(() => null),
       ]);
-      const lastLS = Array.isArray(ls) ? ls[ls.length - 1] : null;
-      const lastTk = Array.isArray(tk) ? tk[tk.length - 1] : null;
-      const out = {
-        funding: prem ? +prem.lastFundingRate * 100 : null, // %
-        oi: oi ? +oi.openInterest : null,
-        longAcc: lastLS ? +lastLS.longAccount * 100 : null,
-        lsRatio: lastLS ? +lastLS.longShortRatio : null,
-        takerRatio: lastTk ? +lastTk.buySellRatio : null,
-        ts: Date.now(),
-      };
-      state.futures[sym] = out;
-      return out;
+      const lastLS = Array.isArray(ls) ? ls[ls.length - 1] : null, lastTk = Array.isArray(tk) ? tk[tk.length - 1] : null;
+      const out = { funding: prem ? +prem.lastFundingRate * 100 : null, oi: oi ? +oi.openInterest : null, longAcc: lastLS ? +lastLS.longAccount * 100 : null, takerRatio: lastTk ? +lastTk.buySellRatio : null, ts: Date.now() };
+      state.futures[sym] = out; return out;
     } catch { return null; }
   }
-
   async function fetchDeribitSummary(asset) {
-    const c = state.deribit[asset];
-    if (c && Date.now() - c.ts < 60000) return c;
+    const c = state.deribit[asset]; if (c && Date.now() - c.ts < 60000) return c;
     try {
       const j = await getJSON(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${asset}&kind=option`, 12000);
       let cOI = 0, pOI = 0, ivSum = 0, ivN = 0;
       for (const r of j.result || []) {
-        const oi = +r.open_interest || 0;
-        const name = r.instrument_name || '';
-        if (name.endsWith('-C')) cOI += oi;
-        else if (name.endsWith('-P')) pOI += oi;
+        const oi = +r.open_interest || 0, nm = r.instrument_name || '';
+        if (nm.endsWith('-C')) cOI += oi; else if (nm.endsWith('-P')) pOI += oi;
         if (+r.mark_iv > 0 && oi > 0) { ivSum += +r.mark_iv; ivN++; }
       }
-      const out = { pcr: cOI > 0 ? pOI / cOI : 1, avgIV: ivN ? ivSum / ivN : 0, cOI, pOI, count: (j.result || []).length, ts: Date.now() };
-      state.deribit[asset] = out;
-      return out;
+      const out = { pcr: cOI > 0 ? pOI / cOI : 1, avgIV: ivN ? ivSum / ivN : 0, count: (j.result || []).length, ts: Date.now() };
+      state.deribit[asset] = out; return out;
     } catch { return null; }
-  }
-
-  async function fetchBundle(sym, tf) {
-    const needHTF = tf !== '1h';
-    const [klines, ticker, depth, htfK] = await Promise.all([
-      getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=80`),
-      getJSON(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`),
-      getJSON(`https://api.binance.com/api/v3/depth?symbol=${sym}&limit=20`).catch(() => null),
-      needHTF ? getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=40`).catch(() => null) : Promise.resolve(null),
-    ]);
-    const candles = klines.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }));
-    const htfCloses = (htfK || klines).map((k) => +k[4]);
-    const h9 = ema(htfCloses, 9), h21 = ema(htfCloses, 21);
-    const he9 = h9[h9.length - 1], he21 = h21[h21.length - 1];
-    const htfPrice = htfCloses[htfCloses.length - 1];
-    const htfBias = he9 && he21 ? (he9 > he21 && htfPrice > he21 ? 1 : he9 < he21 && htfPrice < he21 ? -1 : 0) : 0;
-
-    state.prices[sym] = +ticker.lastPrice;
-    state.tickers[sym] = ticker;
-    if (sym === state.symbol && tf === state.tf) {
-      state.candles = candles; state.depth = depth; state.htfBias = htfBias;
-    }
-    return { candles, ticker, depth, htfBias };
   }
 
   function parseExp(code) {
     if (!code || code.length !== 6) return null;
     const dd = +code.slice(0, 2), mm = +code.slice(2, 4) - 1, yy = 2000 + +code.slice(4, 6);
-    const ts = Date.UTC(yy, mm, dd, 12, 0, 0);
-    return { code, ts, label: `${String(dd).padStart(2, '0')} ${MONTH_NAMES[mm] || ''} ${String(yy).slice(2)}` };
+    return { code, ts: Date.UTC(yy, mm, dd, 12, 0, 0), label: `${String(dd).padStart(2, '0')} ${MONTH_NAMES[mm] || ''} ${String(yy).slice(2)}` };
   }
-
   async function fetchChain(asset, force = false) {
-    const c = state.chainData[asset];
-    if (!force && c && Date.now() - c.ts < 25000) return c;
+    const c = state.chainData[asset]; if (!force && c && Date.now() - c.ts < 25000) return c;
     const j = await getJSON(`https://api.india.delta.exchange/v2/tickers?contract_types=call_options,put_options&underlying_asset_symbols=${asset}`, 12000);
-    const all = [], byExpiry = {}, expMap = new Map();
-    let spot = 0;
-
+    const all = [], expMap = new Map(); let spot = 0;
     for (const item of j.result || []) {
-      const parts = (item.symbol || '').split('-');
-      if (parts.length < 4) continue;
-      const exp = parseExp(parts[3]);
-      if (!exp || exp.ts < Date.now() - 1800000) continue;
-      const strike = +item.strike_price;
-      if (!Number.isFinite(strike)) continue;
+      const parts = (item.symbol || '').split('-'); if (parts.length < 4) continue;
+      const exp = parseExp(parts[3]); if (!exp || exp.ts < Date.now() - 1800000) continue;
+      const strike = +item.strike_price; if (!Number.isFinite(strike)) continue;
       const sp = +item.spot_price; if (sp > 0) spot = sp;
-
-      const opt = {
-        symbol: item.symbol,
-        asset,
-        type: item.contract_type === 'call_options' ? 'C' : 'P',
-        strike,
-        expCode: exp.code,
-        expLabel: exp.label,
-        expTs: exp.ts,
-        spot: sp || spot,
-        mark: +item.mark_price || 0,
-        bid: +(item.quotes?.best_bid) || 0,
-        ask: +(item.quotes?.best_ask) || 0,
+      all.push({
+        symbol: item.symbol, asset, type: item.contract_type === 'call_options' ? 'C' : 'P',
+        strike, expCode: exp.code, expLabel: exp.label, expTs: exp.ts, spot: sp || spot,
+        mark: +item.mark_price || 0, bid: +(item.quotes?.best_bid) || 0, ask: +(item.quotes?.best_ask) || 0,
         iv: (+(item.mark_vol || item.quotes?.mark_iv) || 0) * 100,
-        oi: +item.oi_value || 0,
-        oiChg: +item.oi_change_usd_6h || 0,
+        oi: +item.oi_value || 0, oiChg: +item.oi_change_usd_6h || 0,
         cv: +item.contract_value || (asset === 'BTC' ? 0.001 : 0.01),
-        delta: +(item.greeks?.delta) || 0,
-        gamma: +(item.greeks?.gamma) || 0,
-        theta: +(item.greeks?.theta) || 0,
-        vega: +(item.greeks?.vega) || 0,
-      };
-      all.push(opt);
+        delta: +(item.greeks?.delta) || 0, gamma: +(item.greeks?.gamma) || 0,
+        theta: +(item.greeks?.theta) || 0, vega: +(item.greeks?.vega) || 0,
+      });
       if (!expMap.has(exp.code)) expMap.set(exp.code, exp);
-      if (!byExpiry[exp.code]) byExpiry[exp.code] = new Map();
-      const row = byExpiry[exp.code].get(strike) || { strike, call: null, put: null };
-      row[opt.type === 'C' ? 'call' : 'put'] = opt;
-      byExpiry[exp.code].set(strike, row);
     }
-    const expiries = Array.from(expMap.values()).sort((a, b) => a.ts - b.ts);
-    const data = { asset, spot, all, expiries, byExpiry, ts: Date.now() };
-    state.chainData[asset] = data;
-    return data;
+    const data = { asset, spot, all, expiries: Array.from(expMap.values()).sort((a, b) => a.ts - b.ts), ts: Date.now() };
+    state.chainData[asset] = data; return data;
   }
 
   function summarizeChain(chain, expCode) {
     if (!chain) return null;
-    const list = expCode && expCode !== 'ALL'
-      ? chain.all.filter((o) => o.expCode === expCode)
-      : chain.all;
+    const list = expCode && expCode !== 'ALL' ? chain.all.filter((o) => o.expCode === expCode) : chain.all;
     if (!list.length) return null;
     const spot = chain.spot || state.prices[chain.asset + 'USDT'] || 0;
-    let cOI = 0, pOI = 0, cChg = 0, pChg = 0;
-    const strikeMap = new Map();
+    let cOI = 0, pOI = 0, cChg = 0, pChg = 0; const sm = new Map();
     for (const o of list) {
       if (o.type === 'C') { cOI += o.oi; cChg += o.oiChg; } else { pOI += o.oi; pChg += o.oiChg; }
-      const s = strikeMap.get(o.strike) || { strike: o.strike, c: 0, p: 0, call: null, put: null };
+      const s = sm.get(o.strike) || { strike: o.strike, c: 0, p: 0, call: null, put: null };
       if (o.type === 'C') { s.c += o.oi; if (!s.call || o.oi > s.call.oi) s.call = o; }
       else { s.p += o.oi; if (!s.put || o.oi > s.put.oi) s.put = o; }
-      strikeMap.set(o.strike, s);
+      sm.set(o.strike, s);
     }
-    const rows = Array.from(strikeMap.values()).sort((a, b) => a.strike - b.strike);
+    const rows = Array.from(sm.values()).sort((a, b) => a.strike - b.strike);
     let atm = rows[0], minD = Infinity;
     for (const r of rows) { const d = Math.abs(r.strike - spot); if (d < minD) { minD = d; atm = r; } }
     let maxPain = atm.strike, minP = Infinity;
     for (const c of rows) {
       let pain = 0;
-      for (const r of rows) {
-        if (c.strike > r.strike) pain += r.c * (c.strike - r.strike);
-        if (r.strike > c.strike) pain += r.p * (r.strike - c.strike);
-      }
+      for (const r of rows) { if (c.strike > r.strike) pain += r.c * (c.strike - r.strike); if (r.strike > c.strike) pain += r.p * (r.strike - c.strike); }
       if (pain < minP) { minP = pain; maxPain = c.strike; }
     }
     const ivN = (atm.call?.iv > 0 ? 1 : 0) + (atm.put?.iv > 0 ? 1 : 0);
-    const atmIV = ivN ? ((atm.call?.iv || 0) + (atm.put?.iv || 0)) / ivN : 0;
-    return { spot, maxPain, cOI, pOI, cChg, pChg, pcr: cOI > 0 ? pOI / cOI : 1, atmIV };
+    return { spot, maxPain, cOI, pOI, cChg, pChg, pcr: cOI > 0 ? pOI / cOI : 1, atmIV: ivN ? ((atm.call?.iv || 0) + (atm.put?.iv || 0)) / ivN : 0 };
   }
 
   function pickOption(chain, dir) {
@@ -1248,42 +1379,113 @@ html, body {
     return list[0];
   }
 
-  // ==================== 6-ENGINE CONFLUENCE SIGNAL ====================
+  // ==================== SCALPING ENGINE (5m & 15m) ====================
+  function evaluateScalp(candles, depth, tfLabel, sym) {
+    if (!candles || candles.length < 22) return null;
+    const closes = candles.map((c) => c.c);
+    const last = candles[candles.length - 1];
+    const prev = candles[candles.length - 2];
+    const price = state.prices[sym] || last.c;
+    const e5 = ema(closes, 5), e13 = ema(closes, 13);
+    const ema5 = e5[e5.length - 1], ema13 = e13[e13.length - 1];
+    const rsi = rsi14(closes), atr = atr14(candles) || price * 0.003;
+
+    let score = 0; const reasons = [];
+    if (ema5 > ema13) { score += 28; reasons.push('Fast trend up'); }
+    else if (ema5 < ema13) { score -= 28; reasons.push('Fast trend down'); }
+
+    // Last 2 candles taker buyer pressure
+    const r2 = [prev, last];
+    const v2 = r2.reduce((s, c) => s + c.v, 0);
+    const tb = v2 > 0 ? (r2.reduce((s, c) => s + c.tb, 0) / v2) * 100 : 50;
+    if (tb >= 56) { score += 26; reasons.push(`${tb.toFixed(0)}% buyers`); }
+    else if (tb <= 44) { score -= 26; reasons.push(`${(100 - tb).toFixed(0)}% sellers`); }
+
+    // Impulse candle body
+    const body = last.c - last.o;
+    const range = Math.max(1e-9, last.h - last.l);
+    if (body / range > 0.45) { score += 18; reasons.push('Strong green candle'); }
+    else if (body / range < -0.45) { score -= 18; reasons.push('Strong red candle'); }
+
+    // Order book imbalance
+    if (depth?.bids && depth?.asks) {
+      const b = depth.bids.reduce((s, x) => s + +x[1], 0), a = depth.asks.reduce((s, x) => s + +x[1], 0);
+      const imb = b + a > 0 ? ((b - a) / (b + a)) * 100 : 0;
+      if (imb >= 14) score += 16; else if (imb <= -14) score -= 16;
+    }
+
+    // RSI guard
+    if (rsi > 74) { score -= 15; reasons.push('Overbought'); }
+    else if (rsi < 26) { score += 15; reasons.push('Oversold bounce'); }
+
+    score = Math.max(-100, Math.min(100, Math.round(score)));
+    let dir = 'NEUTRAL', call = 'RUKIYE · Sideways', why = reasons[0] || 'Mixed pressure';
+    if (score >= SCALP_THRESHOLD) { dir = 'BULLISH'; call = `ABHI BUY ▲ (${score})`; why = reasons.slice(0, 2).join(' · '); }
+    else if (score <= -SCALP_THRESHOLD) { dir = 'BEARISH'; call = `ABHI SELL ▼ (${score})`; why = reasons.slice(0, 2).join(' · '); }
+
+    const slD = atr * 0.9, t1D = atr * 1.45;
+    return {
+      symbol: sym, tf: tfLabel, score, dir, call, why,
+      entry: price,
+      sl: dir === 'BEARISH' ? price + slD : price - slD,
+      t1: dir === 'BEARISH' ? price - t1D : price + t1D,
+      holdWindow: tfLabel === '5m' ? '5–15 min scalp' : '15–45 min scalp',
+    };
+  }
+
+  function renderScalpCards() {
+    const paint = (tfKey, cardId, callId, whyId, btnId) => {
+      const sc = state.scalp[tfKey];
+      const card = $(cardId), btn = $(btnId);
+      if (!sc) return;
+      card.className = 'scalp-card ' + (sc.dir === 'BULLISH' ? 'bull' : sc.dir === 'BEARISH' ? 'bear' : '');
+      $(callId).textContent = sc.call;
+      $(whyId).textContent = sc.why;
+      btn.disabled = sc.dir === 'NEUTRAL';
+      btn.textContent = sc.dir === 'BULLISH' ? `Scalp BUY (${tfKey})` : sc.dir === 'BEARISH' ? `Scalp SELL (${tfKey})` : 'Wait';
+    };
+    paint('5m', 'scalp5Card', 'scalp5Call', 'scalp5Why', 'scalp5Btn');
+    paint('15m', 'scalp15Card', 'scalp15Call', 'scalp15Why', 'scalp15Btn');
+  }
+
+  function updateCountdowns() {
+    const now = Date.now();
+    const fmtLeft = (intervalMs) => {
+      const rem = Math.max(0, Math.floor((intervalMs - (now % intervalMs)) / 1000));
+      return `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+    };
+    if ($('scalp5Cd')) $('scalp5Cd').textContent = fmtLeft(5 * 60 * 1000);
+    if ($('scalp15Cd')) $('scalp15Cd').textContent = fmtLeft(15 * 60 * 1000);
+  }
+
+  // ==================== 6-ENGINE MAIN SIGNAL ====================
   function evaluate({ candles, depth, htfBias, fut, chain, deribit, sym }) {
     if (!candles || candles.length < 30) return null;
-    const closes = candles.map((c) => c.c), vols = candles.map((c) => c.v);
-    const last = candles[candles.length - 1];
+    const closes = candles.map((c) => c.c), vols = candles.map((c) => c.v), last = candles[candles.length - 1];
     const price = state.prices[sym] || last.c;
     const e9 = ema(closes, 9), e21 = ema(closes, 21), vw = vwapSeries(candles);
     const ema9 = e9[e9.length - 1], ema21 = e21[e21.length - 1], vwap = vw[vw.length - 1];
     const rsi = rsi14(closes), atr = atr14(candles) || price * 0.005, atrPct = (atr / price) * 100;
 
-    const factors = [];
-    let raw = 0, maxPossible = 0, enginesLive = 1; // Binance Spot always live
-    let bullVotes = 0, bearVotes = 0;
+    const factors = []; let raw = 0, maxPossible = 0, enginesLive = 1, bullVotes = 0, bearVotes = 0;
     const vote = (p) => { if (p > 0) bullVotes++; else if (p < 0) bearVotes++; };
 
-    // Engine 1: Higher-Timeframe 1h Trend (±18)
-    const fHtf = htfBias * 18;
-    raw += fHtf; maxPossible += 18; vote(fHtf);
-    factors.push({ name: '1h Big Trend Filter', detail: htfBias > 0 ? 'Bullish higher trend' : htfBias < 0 ? 'Bearish higher trend' : 'Sideways 1h', pts: fHtf });
+    const fHtf = htfBias * 18; raw += fHtf; maxPossible += 18; vote(fHtf);
+    factors.push({ name: '1h Big Trend', detail: htfBias > 0 ? 'Bullish higher trend' : htfBias < 0 ? 'Bearish higher trend' : 'Sideways 1h', pts: fHtf });
 
-    // Engine 2: Spot EMA 9/21 + VWAP + RSI + Flow + Depth + Breakout + Volume
     const fEma = ema9 > ema21 && price > ema9 ? 14 : ema9 > ema21 ? 7 : ema9 < ema21 && price < ema9 ? -14 : ema9 < ema21 ? -7 : 0;
     raw += fEma; maxPossible += 14; vote(fEma);
-    factors.push({ name: 'EMA 9/21 Trend', detail: price > ema9 ? 'Above EMA9' : 'Below EMA9', pts: fEma });
+    factors.push({ name: 'EMA 9/21 Trend', detail: price > ema9 ? 'Price above EMA9' : 'Price below EMA9', pts: fEma });
 
     const vPct = vwap > 0 ? ((price - vwap) / vwap) * 100 : 0;
-    const fVw = vPct > 0.08 ? 10 : vPct < -0.08 ? -10 : 0;
-    raw += fVw; maxPossible += 10; vote(fVw);
+    const fVw = vPct > 0.08 ? 10 : vPct < -0.08 ? -10 : 0; raw += fVw; maxPossible += 10; vote(fVw);
     factors.push({ name: 'VWAP Level', detail: `${vPct >= 0 ? '+' : ''}${vPct.toFixed(2)}% vs VWAP`, pts: fVw });
 
     const fRsi = rsi >= 55 && rsi <= 72 ? 10 : rsi > 72 ? -5 : rsi <= 45 && rsi >= 28 ? -10 : rsi < 28 ? 5 : 0;
     raw += fRsi; maxPossible += 10; vote(fRsi);
     factors.push({ name: 'RSI Momentum', detail: `${rsi.toFixed(1)}${rsi > 72 ? ' (Overbought)' : rsi < 28 ? ' (Oversold)' : ''}`, pts: fRsi });
 
-    const r5 = candles.slice(-5);
-    const tv = r5.reduce((s, c) => s + c.v, 0);
+    const r5 = candles.slice(-5), tv = r5.reduce((s, c) => s + c.v, 0);
     const tbPct = tv > 0 ? (r5.reduce((s, c) => s + c.tb, 0) / tv) * 100 : 50;
     const fTk = tbPct >= 57 ? 10 : tbPct >= 53 ? 5 : tbPct <= 43 ? -10 : tbPct <= 47 ? -5 : 0;
     raw += fTk; maxPossible += 10; vote(fTk);
@@ -1300,42 +1502,34 @@ html, body {
     raw += fBk; maxPossible += 8; vote(fBk);
     factors.push({ name: 'Order Book Depth', detail: bkTxt, pts: fBk });
 
-    const w20 = candles.slice(-21, -1);
-    const hi = Math.max(...w20.map((c) => c.h)), lo = Math.min(...w20.map((c) => c.l));
-    const fSr = price > hi ? 8 : price < lo ? -8 : 0;
-    raw += fSr; maxPossible += 8; vote(fSr);
+    const w20 = candles.slice(-21, -1), hi = Math.max(...w20.map((c) => c.h)), lo = Math.min(...w20.map((c) => c.l));
+    const fSr = price > hi ? 8 : price < lo ? -8 : 0; raw += fSr; maxPossible += 8; vote(fSr);
     factors.push({ name: '20-Bar Breakout', detail: price > hi ? 'Above high' : price < lo ? 'Below low' : 'Inside range', pts: fSr });
 
     const avgV = vols.slice(-21, -1).reduce((a, b) => a + b, 0) / 20;
     const vr = avgV > 0 ? last.v / avgV : 1;
-    const fVol = vr >= 1.25 ? (raw >= 0 ? 4 : -4) : 0;
-    raw += fVol; maxPossible += 4;
+    const fVol = vr >= 1.25 ? (raw >= 0 ? 4 : -4) : 0; raw += fVol; maxPossible += 4;
     factors.push({ name: 'Volume Confirm', detail: `${vr.toFixed(1)}× average`, pts: fVol });
 
-    // Engine 3: Binance Futures (Funding + Crowd L/S + Futures Taker)
     if (fut && (fut.funding !== null || fut.takerRatio !== null)) {
-      enginesLive++;
-      let fFut = 0;
-      const parts = [];
+      enginesLive++; let fFut = 0; const parts = [];
       if (fut.funding !== null) {
-        if (fut.funding > 0.05) { fFut -= 4; parts.push(`Fund ${fut.funding.toFixed(3)}% (crowded L)`); }
-        else if (fut.funding < -0.02) { fFut += 4; parts.push(`Fund ${fut.funding.toFixed(3)}% (short sqz)`); }
+        if (fut.funding > 0.05) { fFut -= 4; parts.push(`Fund ${fut.funding.toFixed(3)}%`); }
+        else if (fut.funding < -0.02) { fFut += 4; parts.push(`Fund ${fut.funding.toFixed(3)}% (sqz)`); }
         else parts.push(`Fund ${fut.funding.toFixed(3)}%`);
       }
       if (fut.longAcc !== null) {
-        if (fut.longAcc > 70) { fFut -= 4; parts.push(`${fut.longAcc.toFixed(0)}% Long (risky)`); }
-        else if (fut.longAcc < 35) { fFut += 4; parts.push(`${fut.longAcc.toFixed(0)}% Long (bounce)`); }
+        if (fut.longAcc > 70) { fFut -= 4; parts.push(`${fut.longAcc.toFixed(0)}% L`); }
+        else if (fut.longAcc < 35) { fFut += 4; parts.push(`${fut.longAcc.toFixed(0)}% L`); }
       }
       if (fut.takerRatio !== null) {
-        if (fut.takerRatio > 1.15) fFut += 5;
-        else if (fut.takerRatio < 0.85) fFut -= 5;
-        parts.push(`Fut Tkr ${fut.takerRatio.toFixed(2)}`);
+        if (fut.takerRatio > 1.15) fFut += 5; else if (fut.takerRatio < 0.85) fFut -= 5;
+        parts.push(`Tkr ${fut.takerRatio.toFixed(2)}`);
       }
       raw += fFut; maxPossible += 13; vote(fFut);
       factors.push({ name: 'Futures Positioning', detail: parts.join(' · '), pts: fFut });
     }
 
-    // Engine 4: Delta India Option Chain
     if (COIN_MAP[sym]?.opt && chain?.expiries?.length) {
       enginesLive++;
       const exp = chain.expiries.find((e) => e.ts - Date.now() > 6 * 3600000) || chain.expiries[0];
@@ -1348,7 +1542,6 @@ html, body {
       }
     }
 
-    // Engine 5: Deribit Global Option Chain confirmation
     if (COIN_MAP[sym]?.opt && deribit) {
       enginesLive++;
       const fDer = deribit.pcr >= 1.1 ? 6 : deribit.pcr <= 0.7 ? -6 : 0;
@@ -1356,155 +1549,120 @@ html, body {
       factors.push({ name: 'Deribit Global PCR', detail: `PCR ${deribit.pcr.toFixed(2)} · IV ${deribit.avgIV.toFixed(0)}%`, pts: fDer });
     }
 
-    // Engine 6: Crypto Fear & Greed Sentiment (info + extreme guard)
     if (state.fng) {
       enginesLive++;
       factors.push({ name: 'Fear & Greed Index', detail: `${state.fng.value}/100 (${state.fng.label})`, pts: 0 });
     }
 
     const score = Math.max(-100, Math.min(100, Math.round((raw / (maxPossible || 1)) * 100)));
-    let dir = 'NEUTRAL', verdict = 'WAIT · Sideways / Mixed', hint = 'Multiple engines match nahi kar rahe — abhi buy mat karein.';
-    if (atrPct < 0.04) {
-      verdict = 'WAIT · Low Movement';
-      hint = 'Market bahut slow hai — breakout aane ka wait karein.';
-    } else if (score >= SIGNAL_THRESHOLD) {
-      dir = 'BULLISH';
-      verdict = score >= 60 ? 'STRONG BUY / CALL ▲' : 'BUY / CALL BIAS ▲';
-      hint = `${bullVotes} signals bullish hain (${htfBias > 0 ? '1h trend sath hai' : '1h trend counter hai — chhota risk rakhein'}).`;
+    let dir = 'NEUTRAL', verdict = 'WAIT · Sideways / Mixed', hint = 'Abhi clear direction nahi — buy mat karein.';
+    if (atrPct < 0.04) { verdict = 'WAIT · Low Movement'; hint = 'Market slow hai — breakout ka wait karein.'; }
+    else if (score >= SIGNAL_THRESHOLD) {
+      dir = 'BULLISH'; verdict = score >= 60 ? 'STRONG BUY / CALL ▲' : 'BUY / CALL BIAS ▲';
+      hint = `${bullVotes} engines upar bol rahe hain (${htfBias > 0 ? '1h trend sath hai' : '1h counter hai — chhota risk'}).`;
     } else if (score <= -SIGNAL_THRESHOLD) {
-      dir = 'BEARISH';
-      verdict = score <= -60 ? 'STRONG SELL / PUT ▼' : 'SELL / PUT BIAS ▼';
-      hint = `${bearVotes} signals bearish hain (${htfBias < 0 ? '1h trend sath hai' : '1h trend counter hai — chhota risk rakhein'}).`;
+      dir = 'BEARISH'; verdict = score <= -60 ? 'STRONG SELL / PUT ▼' : 'SELL / PUT BIAS ▼';
+      hint = `${bearVotes} engines neeche bol rahe hain (${htfBias < 0 ? '1h trend sath hai' : '1h counter hai — chhota risk'}).`;
     }
 
-    const slD = atr * 1.25, t1D = atr * 2.0; // 1 : 1.6 R:R
+    const slD = atr * 1.25, t1D = atr * 2.0;
     const entry = price;
-    const sl = dir === 'BEARISH' ? entry + slD : entry - slD;
-    const t1 = dir === 'BEARISH' ? entry - t1D : entry + t1D;
-    const pick = COIN_MAP[sym]?.opt ? pickOption(chain, dir === 'NEUTRAL' ? (score >= 0 ? 'BULLISH' : 'BEARISH') : dir) : null;
-    const holdWindow = state.tf === '5m' ? '15–45 min' : state.tf === '15m' ? '1–3 hrs' : '4–12 hrs';
-
-    return { symbol: sym, tf: state.tf, score, dir, verdict, hint, entry, sl, t1, atrPct, htfBias, e9, e21, vw, factors, pick, enginesLive, bullVotes, bearVotes, holdWindow };
+    return {
+      symbol: sym, tf: state.tf, score, dir, verdict, hint, entry,
+      sl: dir === 'BEARISH' ? entry + slD : entry - slD,
+      t1: dir === 'BEARISH' ? entry - t1D : entry + t1D,
+      atrPct, htfBias, e9, e21, vw, factors,
+      pick: COIN_MAP[sym]?.opt ? pickOption(chain, dir === 'NEUTRAL' ? (score >= 0 ? 'BULLISH' : 'BEARISH') : dir) : null,
+      enginesLive, bullVotes, bearVotes,
+      holdWindow: state.tf === '5m' ? '15–45 min' : state.tf === '15m' ? '1–3 hrs' : '4–12 hrs',
+    };
   }
 
   // ==================== LIVE HOLD / EXIT COACH ====================
   function renderCoach() {
     const box = $('coachContainer');
     const active = state.trades.filter((t) => t.status === 'OPEN');
-    const badge = $('coachBadge');
-    badge.style.display = active.length ? 'flex' : 'none';
-    badge.textContent = String(active.length);
-
+    $('coachBadge').style.display = active.length ? 'flex' : 'none';
+    $('coachBadge').textContent = String(active.length);
     if (!active.length) { box.innerHTML = ''; return; }
     if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
 
     box.innerHTML = active.slice(0, 3).map((t) => {
       const isLive = t.mode === 'LIVE';
       const cmp = isLive ? (state.prices[t.symbol] || t.entry) : (t.lastCmp || t.entry);
-      const isBull = !isLive || t.dir === 'BULLISH'; // Option buying (CE or PE) profits when premium rises!
+      const isBull = !isLive || t.dir === 'BULLISH';
       const fmt = (v) => isLive ? fmtPrice(v, t.symbol) : fmtINR(v, 1);
-
       const liveR = t.risk > 0 ? (isBull ? (cmp - t.entry) / t.risk : (t.entry - cmp) / t.risk) : 0;
-      const pctMove = t.entry > 0 ? (isBull ? (cmp - t.entry) / t.entry : (t.entry - cmp) / t.entry) * 100 : 0;
 
-      // Progress 0% = SL, ~38% = Entry, 100% = Target
+      // Exact live ₹ P&L
+      const invest = t.investINR || state.investINR;
+      const lev = t.lev || 1;
+      const liveINR = isLive
+        ? (invest * lev * ((isBull ? (cmp - t.entry) : (t.entry - cmp)) / t.entry)) - (invest * lev * FEE_PCT)
+        : (cmp - t.entry) * (t.totalUnits || 1);
+
       const totalSpan = Math.abs(t.t1 - t.sl) || 1;
       const entryPct = Math.max(10, Math.min(85, (Math.abs(t.entry - t.sl) / totalSpan) * 100));
-      const rawProg = isBull ? ((cmp - t.sl) / totalSpan) * 100 : ((t.sl - cmp) / totalSpan) * 100;
-      const prog = Math.max(2, Math.min(98, rawProg));
+      const prog = Math.max(2, Math.min(98, isBull ? ((cmp - t.sl) / totalSpan) * 100 : ((t.sl - cmp) / totalSpan) * 100));
 
-      let cardCls = 'coach-card', pill = 'HOLD · Abhi Rukiye', title = `${t.label} — Position Open`, msg = '';
+      let cardCls = 'coach-card', pill = 'HOLD · Abhi Rukiye', title = `${t.label}`, msg = '';
       if ((isBull && cmp >= t.t1) || (!isBull && cmp <= t.t1)) {
-        cardCls += ' win'; pill = 'STOP-WIN HIT ✅';
-        title = 'Ab Profit Book Karein (Exit Target)!';
-        msg = 'Target hit ho gaya hai. Poora exit karein ya SL ko Entry par shift karke baaki trail karein.';
+        cardCls += ' win'; pill = 'STOP-WIN HIT ✅'; title = 'Profit Book Karein (Exit Target)!';
+        msg = 'Target hit ho gaya hai. Poora exit karein ya SL entry par trail karein.';
       } else if ((isBull && cmp <= t.sl) || (!isBull && cmp >= t.sl)) {
-        cardCls += ' loss'; pill = 'STOP-LOSS HIT ❌';
-        title = 'Abhi Exit Karein (Loss Rokein)!';
-        msg = 'Stop-Loss touch ho gaya hai. Emotional hold mat karein — rule ke mutabik exit karein.';
+        cardCls += ' loss'; pill = 'STOP-LOSS HIT ❌'; title = 'Abhi Exit Karein (Loss Rokein)!';
+        msg = 'Stop-Loss touch ho gaya — rule ke mutabik exit karein.';
       } else if (liveR >= 0.8) {
-        cardCls += ' win'; pill = 'HOLD + TRAIL SL';
-        title = 'Achha profit chal raha hai — SL Entry par laayein!';
-        msg = `Aap +${liveR.toFixed(2)}R mein hain. Abhi target door hai — SL ko buy price par rakh kar risk-free hold karein.`;
-      } else if (isLive && state.signal && state.signal.symbol === t.symbol && ((isBull && state.signal.score <= -40) || (!isBull && state.signal.score >= 40))) {
-        cardCls += ' warn'; pill = 'CAUTION · Weak';
-        title = 'Momentum opposite ja raha hai!';
-        msg = 'Live signal ulta ho gaya hai. Tight stop-loss rakhein ya chhote loss/profit mein exit sochein.';
+        cardCls += ' win'; pill = 'HOLD + TRAIL SL'; title = 'SL ko Entry par shift karein!';
+        msg = `Achha profit (${fmtSignedINR(liveINR)}). SL buy price par laakar risk-free hold karein.`;
+      } else if (isLive && state.signal?.symbol === t.symbol && ((isBull && state.signal.score <= -40) || (!isBull && state.signal.score >= 40))) {
+        cardCls += ' warn'; pill = 'CAUTION · Weak'; title = 'Signal ulta ho raha hai!';
+        msg = 'Tight SL rakhein ya chhote profit/loss mein exit sochein.';
       } else {
-        msg = `Abhi sell mat kijiye — price SL (${fmt(t.sl)}) aur Stop-Win (${fmt(t.t1)}) ke beech hai. Expected window: ${esc(t.holdWindow || '15–60 min')}.`;
+        msg = `Abhi sell mat kijiye — SL (${fmt(t.sl)}) aur Stop-Win (${fmt(t.t1)}) ke beech hai. Window: ${esc(t.holdWindow || '15–45 min')}.`;
       }
 
       const manualInput = !isLive
-        ? `<div class="coach-manual-row">
-             <input type="number" step="0.05" data-cmp-input="${esc(t.id)}" value="${cmp}" placeholder="Groww live price ₹" />
-             <button class="ghost-btn" data-cmp-btn="${esc(t.id)}">Check</button>
-           </div>`
-        : '';
-
+        ? `<div class="coach-manual-row"><input type="number" step="0.05" data-cmp-input="${esc(t.id)}" value="${cmp}" placeholder="Groww live price ₹" /><button class="ghost-btn" data-cmp-btn="${esc(t.id)}">Check</button></div>` : '';
       const actions = isLive
-        ? `<div class="coach-actions">
-             <button data-close="${esc(t.id)}" data-o="market">Exit Now (${liveR >= 0 ? '+' : ''}${liveR.toFixed(2)}R)</button>
-           </div>`
-        : `<div class="coach-actions">
-             <button class="exit-win" data-close="${esc(t.id)}" data-o="win">Stop-Win Exit ✅</button>
-             <button class="exit-loss" data-close="${esc(t.id)}" data-o="loss">SL Exit ❌</button>
-           </div>`;
+        ? `<div class="coach-actions"><button data-close="${esc(t.id)}" data-o="market">Exit Now (${fmtSignedINR(liveINR)})</button></div>`
+        : `<div class="coach-actions"><button class="exit-win" data-close="${esc(t.id)}" data-o="win">Stop-Win Exit ✅</button><button class="exit-loss" data-close="${esc(t.id)}" data-o="loss">SL Exit ❌</button></div>`;
 
       return `<div class="${cardCls}">
-        <div class="coach-head">
-          <span class="coach-badge">${pill}</span>
-          <span class="coach-timer" data-timer-for="${esc(t.id)}">⏱ ${fmtDur(Date.now() - t.openedAt)} · ${esc(t.platform || 'COINDCX')}</span>
-        </div>
+        <div class="coach-head"><span class="coach-badge">${pill}</span><span class="coach-timer" data-timer-for="${esc(t.id)}">⏱ ${fmtDur(Date.now() - t.openedAt)} · ${esc(t.platform || 'COINDCX')}</span></div>
         <div class="coach-title">${title}</div>
         <div class="coach-msg">${msg}</div>
-
         <div class="coach-track-wrap">
-          <div class="coach-track">
-            <div class="coach-entry-mark" style="left:${entryPct}%"></div>
-            <div class="coach-live-dot" style="left:${prog}%"></div>
-          </div>
-          <div class="coach-labels">
-            <span class="red">SL ${fmt(t.sl)}</span>
-            <span>Entry ${fmt(t.entry)}</span>
-            <span class="green">Win ${fmt(t.t1)}</span>
-          </div>
+          <div class="coach-track"><div class="coach-entry-mark" style="left:${entryPct}%"></div><div class="coach-live-dot" style="left:${prog}%"></div></div>
+          <div class="coach-labels"><span class="red">SL ${fmt(t.sl)}</span><span>Entry ${fmt(t.entry)}</span><span class="green">Win ${fmt(t.t1)}</span></div>
         </div>
-
         <div class="coach-nums">
           <div><span>Live Price</span><strong>${fmt(cmp)}</strong></div>
-          <div><span>Move %</span><strong class="${pctMove >= 0 ? 'green' : 'red'}">${pctMove >= 0 ? '+' : ''}${pctMove.toFixed(2)}%</strong></div>
+          <div><span>Live P&amp;L</span><strong class="${liveINR >= 0 ? 'green' : 'red'}">${fmtSignedINR(liveINR)}</strong></div>
           <div><span>Live R</span><strong class="${liveR >= 0 ? 'green' : 'red'}">${liveR >= 0 ? '+' : ''}${liveR.toFixed(2)}R</strong></div>
         </div>
-        ${manualInput}
-        ${actions}
+        ${manualInput}${actions}
       </div>`;
     }).join('');
 
-    box.querySelectorAll('button[data-close]').forEach((b) =>
-      b.addEventListener('click', () => closeTrade(b.dataset.close, b.dataset.o))
-    );
+    box.querySelectorAll('button[data-close]').forEach((b) => b.addEventListener('click', () => closeTrade(b.dataset.close, b.dataset.o)));
     box.querySelectorAll('button[data-cmp-btn]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.cmpBtn;
-      const inp = box.querySelector(`input[data-cmp-input="${id}"]`);
+      const id = b.dataset.cmpBtn, val = +(box.querySelector(`input[data-cmp-input="${id}"]`)?.value || 0);
       const t = state.trades.find((x) => x.id === id);
-      const val = +(inp?.value || 0);
       if (t && val > 0) {
         t.lastCmp = val; saveTrades(); renderCoach();
         if (val >= t.t1) { alertUser('win'); toast('Stop-Win hit ✅ Profit book karein!'); }
         else if (val <= t.sl) { alertUser('loss'); toast('Stop-Loss hit ❌ Exit karein!'); }
-        else toast('Price updated — Coach check ho gaya');
+        else toast('Price updated');
       }
     }));
   }
 
   // ==================== RENDERING: SIGNAL TAB ====================
   function renderCoinChips() {
-    $('coinChips').innerHTML = COINS.map((c) =>
-      `<button class="c-chip ${c.sym === state.symbol ? 'active' : ''}" data-symbol="${c.sym}">${c.short}</button>`
-    ).join('');
-    document.querySelectorAll('#coinChips .c-chip').forEach((btn) => btn.addEventListener('click', () => {
-      state.symbol = btn.dataset.symbol; savePrefs();
-      renderCoinChips(); connectWS(state.symbol); refresh(false);
+    $('coinChips').innerHTML = COINS.map((c) => `<button class="c-chip ${c.sym === state.symbol ? 'active' : ''}" data-symbol="${c.sym}">${c.short}</button>`).join('');
+    document.querySelectorAll('#coinChips .c-chip').forEach((b) => b.addEventListener('click', () => {
+      state.symbol = b.dataset.symbol; savePrefs(); renderCoinChips(); connectWS(state.symbol); refresh(false);
     }));
   }
 
@@ -1514,31 +1672,26 @@ html, body {
     $('livePrice').textContent = fmtPrice(p, sym);
     $('liveSubPrice').textContent = state.currency === 'INR' ? fmtUSD(p, m.dec) : fmtINR(p * state.usdInr, p * state.usdInr > 5000 ? 0 : 2);
     if (t) {
-      const ch = +t.priceChangePercent;
-      const el = $('liveChange');
+      const ch = +t.priceChangePercent, el = $('liveChange');
       el.textContent = `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%`;
       el.className = 'chg ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '');
     }
     const g = state.prices.PAXGUSDT;
     if (g) {
-      const inr10g = (g * state.usdInr) / 31.1034768 * 10;
-      $('goldInrHome').textContent = fmtINR(inr10g, 0) + ' / 10g';
+      $('goldInrHome').textContent = fmtINR((g * state.usdInr) / 31.1034768 * 10, 0) + ' / 10g';
       $('goldUsdHome').textContent = `${fmtUSD(g, 1)} / oz (global spot, bina duty/GST)`;
-      const gc = +(state.tickers.PAXGUSDT?.priceChangePercent || 0);
-      const ge = $('goldChgHome');
-      ge.textContent = `${gc >= 0 ? '+' : ''}${gc.toFixed(2)}%`;
-      ge.className = 'chg ' + (gc >= 0 ? 'up' : 'down');
+      const gc = +(state.tickers.PAXGUSDT?.priceChangePercent || 0), ge = $('goldChgHome');
+      ge.textContent = `${gc >= 0 ? '+' : ''}${gc.toFixed(2)}%`; ge.className = 'chg ' + (gc >= 0 ? 'up' : 'down');
     }
   }
 
   function renderSignal() {
     const s = state.signal; if (!s) return;
     const m = COIN_MAP[s.symbol];
-    const card = $('heroCard');
-    card.className = 'card hero ' + (s.dir === 'BULLISH' ? 'bull' : s.dir === 'BEARISH' ? 'bear' : 'flat');
+    $('heroCard').className = 'card hero ' + (s.dir === 'BULLISH' ? 'bull' : s.dir === 'BEARISH' ? 'bear' : 'flat');
     $('scorePill').className = 'score-pill ' + (s.dir === 'BULLISH' ? 'bull' : s.dir === 'BEARISH' ? 'bear' : '');
     $('signalScore').textContent = (s.score > 0 ? '+' : '') + s.score;
-    $('scoreAgree').textContent = `${s.enginesLive}/6 ENG`;
+    $('scoreAgree').textContent = `${s.enginesLive}/6 · ?`;
     $('engineBadge').textContent = `${s.enginesLive}/6`;
     $('signalVerdict').textContent = s.verdict;
     $('signalHint').textContent = s.hint;
@@ -1548,21 +1701,20 @@ html, body {
     $('planSL').textContent = ok ? fmtPrice(s.sl, s.symbol) : 'WAIT';
     $('planT1').textContent = ok ? fmtPrice(s.t1, s.symbol) : 'WAIT';
 
-    // CoinDCX step-by-step action guide
     if (ok) {
       const act = s.dir === 'BULLISH' ? 'BUY / LONG' : 'SELL / SHORT';
-      $('coindcxGuideText').innerHTML = `CoinDCX app kholein → <strong>${esc(m.coindcx)}</strong> → <strong>${act}</strong> @ ${fmtPrice(s.entry, s.symbol)}<br/>SL: <strong class="red">${fmtPrice(s.sl, s.symbol)}</strong> · Stop-Win: <strong class="green">${fmtPrice(s.t1, s.symbol)}</strong>${m.opt ? '<br/><small>(Crypto Options ke liye Delta India use karein)</small>' : ''}`;
+      $('coindcxGuideText').innerHTML = `CoinDCX → <strong>${esc(m.coindcx)}</strong> → <strong>${act}</strong> @ ${fmtPrice(s.entry, s.symbol)}<br/>SL: <strong class="red">${fmtPrice(s.sl, s.symbol)}</strong> · Stop-Win: <strong class="green">${fmtPrice(s.t1, s.symbol)}</strong>`;
     } else {
       $('coindcxGuideText').innerHTML = `Abhi CoinDCX par <strong>${esc(m.short)}</strong> buy mat karein — signal clear hone ka wait karein.`;
     }
-
     $('holdWindowMeta').innerHTML = `Est. hold: <strong>${s.holdWindow}</strong> · 1h: <strong class="${s.htfBias > 0 ? 'green' : s.htfBias < 0 ? 'red' : 'amber'}">${s.htfBias > 0 ? 'BULL' : s.htfBias < 0 ? 'BEAR' : 'FLAT'}</strong> · F&amp;G: <strong>${state.fng ? state.fng.value : '--'}</strong>`;
 
     const btn = $('buyCoachBtn');
     btn.disabled = !ok;
     btn.textContent = ok ? `Maine Paper ${s.dir === 'BULLISH' ? 'BUY' : 'SELL'} Kiya (Start Coach)` : 'Wait for clear setup';
 
-    // Option pick inside accordion
+    renderInvestCalc();
+
     if (!m.opt) {
       $('pickHeader').textContent = 'Spot / Futures Reference';
       $('pickSymbol').textContent = m.coindcx;
@@ -1571,8 +1723,7 @@ html, body {
       $('pickSL').textContent = ok ? fmtPrice(s.sl, s.symbol) : '--';
       $('pickT1').textContent = ok ? fmtPrice(s.t1, s.symbol) : '--';
     } else if (s.pick) {
-      const c = s.pick;
-      const costUSD = c.mark * c.cv;
+      const c = s.pick, costUSD = c.mark * c.cv;
       const slCost = Math.max(0.01, c.mark - Math.abs(c.delta) * Math.abs(s.entry - s.sl)) * c.cv;
       const t1Cost = (c.mark + Math.abs(c.delta) * Math.abs(s.t1 - s.entry)) * c.cv;
       $('pickHeader').textContent = `Delta India Option · Exp ${c.expLabel}`;
@@ -1587,11 +1738,8 @@ html, body {
       const cls = f.pts > 0 ? 'green' : f.pts < 0 ? 'red' : 'muted';
       return `<div class="factor"><div><strong>${esc(f.name)}</strong><small>${esc(f.detail)}</small></div><b class="${cls}">${f.pts > 0 ? '+' : ''}${f.pts}</b></div>`;
     }).join('');
-
     const dr = m.opt ? state.deribit[m.opt] : null;
-    $('crossExchNote').textContent = dr
-      ? `Cross-check: Deribit global ${m.opt} options (${dr.count} contracts) PCR ${dr.pcr.toFixed(2)} · Avg IV ${dr.avgIV.toFixed(1)}%`
-      : 'Binance Spot + Futures + Order Book active.';
+    $('crossExchNote').textContent = dr ? `Cross-check: Deribit global ${m.opt} (${dr.count} contracts) PCR ${dr.pcr.toFixed(2)} · IV ${dr.avgIV.toFixed(1)}%` : 'Binance Spot + Futures + Order Book active.';
     $('lastUpdate').textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 
@@ -1601,7 +1749,6 @@ html, body {
     const dpr = window.devicePixelRatio || 1;
     cv.width = rect.width * dpr; cv.height = rect.height * dpr;
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     const w = rect.width, h = rect.height, padR = 46, padT = 8, padB = 8;
     const n = Math.min(42, state.candles.length), start = state.candles.length - n;
     const slice = state.candles.slice(start), s = state.signal;
@@ -1609,7 +1756,6 @@ html, body {
     for (const c of slice) { if (c.l < min) min = c.l; if (c.h > max) max = c.h; }
     if (s && s.dir !== 'NEUTRAL') { min = Math.min(min, s.sl, s.t1); max = Math.max(max, s.sl, s.t1); }
     const pad = (max - min) * 0.08 || max * 0.002; min -= pad; max += pad;
-
     const y = (p) => padT + ((max - p) / (max - min)) * (h - padT - padB);
     const step = (w - padR) / n, bw = Math.max(2, step * 0.55);
     ctx.clearRect(0, 0, w, h);
@@ -1650,12 +1796,13 @@ html, body {
     state.trades.unshift({
       id: 'T' + Date.now() + Math.floor(Math.random() * 99),
       mode: 'LIVE', platform: 'COINDCX', source, symbol: s.symbol, dir: s.dir,
-      label: s.pick ? s.pick.symbol : `${COIN_MAP[s.symbol]?.short || s.symbol} ${s.dir === 'BULLISH' ? 'LONG' : 'SHORT'}`,
+      label: s.pick ? s.pick.symbol : `${COIN_MAP[s.symbol]?.short || s.symbol} ${source.startsWith('scalp') ? s.tf + ' ' : ''}${s.dir === 'BULLISH' ? 'BUY' : 'SELL'}`,
       score: s.score, entry: s.entry, sl: s.sl, t1: s.t1, risk, holdWindow: s.holdWindow,
-      openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0,
+      investINR: state.investINR, lev: state.leverage,
+      openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0, pnlINR: 0,
     });
     saveTrades(); renderCoach(); renderTrades();
-    toast(`Coach Started: ${s.dir === 'BULLISH' ? 'HOLD BUY' : 'HOLD SELL'} — SL/Win tracked!`);
+    toast(`Coach Started (${fmtINR(state.investINR, 0)} · ${state.leverage}x)`);
     return true;
   }
 
@@ -1666,25 +1813,25 @@ html, body {
     if (logLiveSignal(s, 'auto')) state.lastAutoAt[s.symbol] = Date.now();
   }
 
+  function finalizeLiveTrade(t, exitPrice, statusLabel) {
+    const isBull = t.dir === 'BULLISH';
+    const feeR = (t.entry * FEE_PCT) / t.risk;
+    const invest = t.investINR || state.investINR, lev = t.lev || 1;
+    t.pnlR = (isBull ? (exitPrice - t.entry) / t.risk : (t.entry - exitPrice) / t.risk) - feeR;
+    t.pnlINR = (invest * lev * ((isBull ? (exitPrice - t.entry) : (t.entry - exitPrice)) / t.entry)) - (invest * lev * FEE_PCT);
+    t.status = statusLabel || (t.pnlR >= 0 ? 'WIN' : 'LOSS');
+    t.closedAt = Date.now();
+  }
+
   function checkTrades(sym, price) {
     if (!Number.isFinite(price)) return;
     let changed = false;
     for (const t of state.trades) {
       if (t.status !== 'OPEN' || t.mode !== 'LIVE' || t.symbol !== sym) continue;
-      const feeR = (t.entry * FEE_PCT) / t.risk;
       const hitT = t.dir === 'BULLISH' ? price >= t.t1 : price <= t.t1;
       const hitS = t.dir === 'BULLISH' ? price <= t.sl : price >= t.sl;
-      if (hitT) {
-        t.status = 'WIN'; t.closedAt = Date.now();
-        t.pnlR = (Math.abs(t.t1 - t.entry) / t.risk) - feeR;
-        changed = true; alertUser('win');
-        toast(`STOP-WIN HIT ✅ Exit ${t.label} (+${t.pnlR.toFixed(2)}R)`);
-      } else if (hitS) {
-        t.status = 'LOSS'; t.closedAt = Date.now();
-        t.pnlR = -1 - feeR;
-        changed = true; alertUser('loss');
-        toast(`STOP-LOSS HIT ❌ Exit ${t.label} (${t.pnlR.toFixed(2)}R)`);
-      }
+      if (hitT) { finalizeLiveTrade(t, t.t1, 'WIN'); changed = true; alertUser('win'); toast(`STOP-WIN HIT ✅ ${fmtSignedINR(t.pnlINR)}`); }
+      else if (hitS) { finalizeLiveTrade(t, t.sl, 'LOSS'); changed = true; alertUser('loss'); toast(`STOP-LOSS HIT ❌ ${fmtSignedINR(t.pnlINR)}`); }
     }
     if (changed) { saveTrades(); renderTrades(); }
     renderCoach();
@@ -1693,22 +1840,20 @@ html, body {
   function closeTrade(id, out) {
     const t = state.trades.find((x) => x.id === id); if (!t || t.status !== 'OPEN') return;
     if (t.mode === 'LIVE') {
-      const p = state.prices[t.symbol] || t.entry;
-      const feeR = (t.entry * FEE_PCT) / t.risk;
-      t.pnlR = (t.dir === 'BULLISH' ? (p - t.entry) / t.risk : (t.entry - p) / t.risk) - feeR;
-      t.status = t.pnlR >= 0 ? 'WIN' : 'LOSS';
+      finalizeLiveTrade(t, state.prices[t.symbol] || t.entry);
     } else {
       t.status = out === 'win' ? 'WIN' : 'LOSS';
-      t.pnlR = out === 'win' ? (Math.abs(t.t1 - t.entry) / (t.risk || 1)) : -1;
+      const ex = out === 'win' ? t.t1 : t.sl;
+      t.pnlR = out === 'win' ? Math.abs(t.t1 - t.entry) / (t.risk || 1) : -1;
+      t.pnlINR = (ex - t.entry) * (t.totalUnits || 1);
+      t.closedAt = Date.now();
     }
-    t.closedAt = Date.now(); saveTrades(); renderCoach(); renderTrades();
-    toast(`Exited as ${t.status} (${t.pnlR >= 0 ? '+' : ''}${t.pnlR.toFixed(2)}R)`);
+    saveTrades(); renderCoach(); renderTrades();
+    toast(`Exited: ${fmtSignedINR(t.pnlINR)}`);
   }
 
   function renderTrades() {
-    const filtered = state.resFilter === 'ALL'
-      ? state.trades
-      : state.trades.filter((t) => (t.platform || (t.mode === 'INDIA' ? 'GROWW' : 'COINDCX')) === state.resFilter);
+    const filtered = state.resFilter === 'ALL' ? state.trades : state.trades.filter((t) => (t.platform || (t.mode === 'INDIA' ? 'GROWW' : 'COINDCX')) === state.resFilter);
     const openAll = state.trades.filter((t) => t.status === 'OPEN');
     const closed = filtered.filter((t) => t.status !== 'OPEN');
     const wins = closed.filter((t) => t.pnlR > 0), losses = closed.filter((t) => t.pnlR <= 0);
@@ -1717,7 +1862,8 @@ html, body {
     $('openBadge').textContent = String(openAll.length);
 
     const wr = closed.length ? (wins.length / closed.length) * 100 : null;
-    const net = closed.reduce((s, t) => s + t.pnlR, 0);
+    const netR = closed.reduce((s, t) => s + t.pnlR, 0);
+    const netINR = closed.reduce((s, t) => s + (t.pnlINR || 0), 0);
     const gw = wins.reduce((s, t) => s + t.pnlR, 0), gl = Math.abs(losses.reduce((s, t) => s + t.pnlR, 0));
     let pk = 0, eq = 0, dd = 0;
     [...closed].sort((a, b) => (a.closedAt || 0) - (b.closedAt || 0)).forEach((t) => { eq += t.pnlR; if (eq > pk) pk = eq; dd = Math.max(dd, pk - eq); });
@@ -1725,9 +1871,9 @@ html, body {
     $('scWinRate').textContent = wr !== null ? wr.toFixed(0) + '%' : '--%';
     $('scWinRate').className = wr === null ? '' : wr >= 50 ? 'green' : 'red';
     $('scRecord').textContent = `${wins.length}W · ${losses.length}L`;
-    $('scNetR').textContent = `${net >= 0 ? '+' : ''}${net.toFixed(2)}R`;
-    $('scNetR').className = net >= 0 ? 'green' : 'red';
-    $('scPF').textContent = `PF: ${gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '--'}`;
+    $('scNetINR').textContent = fmtSignedINR(netINR);
+    $('scNetINR').className = netINR >= 0 ? 'green' : 'red';
+    $('scNetR').textContent = `${netR >= 0 ? '+' : ''}${netR.toFixed(2)}R · PF: ${gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '--'}`;
     $('scOpen').textContent = String(filtered.filter((t) => t.status === 'OPEN').length);
     $('scClosed').textContent = String(closed.length);
     $('scDD').textContent = `-${dd.toFixed(1)}R`;
@@ -1735,30 +1881,25 @@ html, body {
 
     const el = $('tradesList');
     if (!filtered.length) {
-      el.innerHTML = '<div class="empty">Abhi koi trade test nahi hua.<br/><strong>Signal</strong> tab par <strong>Buy</strong> ya <strong>Auto ON</strong> karein.</div>';
+      el.innerHTML = '<div class="empty">Abhi koi trade test nahi hua.<br/><strong>Signal</strong> tab par <strong>Buy</strong> ya <strong>5m/15m Scalp</strong> dabayein.</div>';
       return;
     }
     el.innerHTML = filtered.slice(0, 80).map((t) => {
-      const isLive = t.mode === 'LIVE';
-      const fmt = (v) => isLive ? fmtPrice(v, t.symbol) : fmtINR(v, 1);
+      const isLive = t.mode === 'LIVE', fmt = (v) => isLive ? fmtPrice(v, t.symbol) : fmtINR(v, 1);
       const time = new Date(t.openedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
-      const held = t.closedAt ? fmtDur(t.closedAt - t.openedAt) : fmtDur(Date.now() - t.openedAt);
-      let res = '--', cls = 'open', lbl = 'HOLD';
+      let resINR = 0, cls = 'open', lbl = 'HOLD';
       if (t.status === 'OPEN') {
-        const isUp = !isLive || t.dir === 'BULLISH';
         const cmp = isLive ? (state.prices[t.symbol] || t.entry) : (t.lastCmp || t.entry);
-        const lr = t.risk > 0 ? (isUp ? (cmp - t.entry) / t.risk : (t.entry - cmp) / t.risk) : 0;
-        res = `${lr >= 0 ? '+' : ''}${lr.toFixed(2)}R`;
-      } else if (t.status === 'WIN') { cls = 'win'; lbl = 'WIN'; res = `+${t.pnlR.toFixed(2)}R`; }
-      else { cls = 'loss'; lbl = 'LOSS'; res = `${t.pnlR.toFixed(2)}R`; }
-
+        const isUp = !isLive || t.dir === 'BULLISH';
+        resINR = isLive ? ((t.investINR || state.investINR) * (t.lev || 1) * ((isUp ? (cmp - t.entry) : (t.entry - cmp)) / t.entry)) : (cmp - t.entry) * (t.totalUnits || 1);
+      } else { resINR = t.pnlINR || 0; cls = t.status === 'WIN' ? 'win' : 'loss'; lbl = t.status; }
       return `<div class="trade">
         <div class="trade-top"><div class="trade-name">${t.dir === 'BULLISH' ? '▲' : '▼'} ${esc(t.label)}</div><span class="pill ${cls}">${lbl}</span></div>
-        <div class="trade-meta">${esc(t.platform || 'COINDCX')} · ${time} · Held ${held}</div>
+        <div class="trade-meta">${esc(t.platform || 'COINDCX')} · ${time} · ${fmtINR(t.investINR || state.investINR, 0)}${t.lev > 1 ? ` (${t.lev}x)` : ''}</div>
         <div class="trade-row">
           <div><span>Entry</span><strong>${fmt(t.entry)}</strong></div>
-          <div><span>SL / Win</span><strong>${fmt(t.sl)}</strong></div>
-          <div><span>Result</span><strong class="${res.startsWith('+') ? 'green' : res.startsWith('-') ? 'red' : ''}">${res}</strong></div>
+          <div><span>SL</span><strong class="red">${fmt(t.sl)}</strong></div>
+          <div><span>P&amp;L</span><strong class="${resINR >= 0 ? 'green' : 'red'}">${fmtSignedINR(resINR)}</strong></div>
         </div>
       </div>`;
     }).join('');
@@ -1766,9 +1907,9 @@ html, body {
 
   function exportCSV() {
     if (!state.trades.length) return toast('No trades to export');
-    const head = 'ID,Platform,Mode,Source,Symbol,Label,Dir,Entry,SL,Target,Status,PnL_R,OpenedAt,ClosedAt\n';
+    const head = 'ID,Platform,Mode,Source,Symbol,Label,Dir,InvestINR,Lev,Entry,SL,Target,Status,PnL_INR,PnL_R,OpenedAt\n';
     const rows = state.trades.map((t) =>
-      [t.id, t.platform || '', t.mode, t.source, t.symbol, `"${t.label}"`, t.dir, t.entry, t.sl, t.t1, t.status, t.pnlR.toFixed(3), new Date(t.openedAt).toISOString(), t.closedAt ? new Date(t.closedAt).toISOString() : ''].join(',')
+      [t.id, t.platform || '', t.mode, t.source, t.symbol, `"${t.label}"`, t.dir, t.investINR || 0, t.lev || 1, t.entry, t.sl, t.t1, t.status, (t.pnlINR || 0).toFixed(2), t.pnlR.toFixed(3), new Date(t.openedAt).toISOString()].join(',')
     ).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([head + rows], { type: 'text/csv' }));
@@ -1777,7 +1918,7 @@ html, body {
     toast('CSV downloaded');
   }
 
-  // ==================== ALL COINS SCANNER ====================
+  // ==================== SCANNER & ALL OPTIONS ====================
   async function runCoinScanner() {
     $('scanStatus').textContent = 'Scanning all 9 markets live...';
     try {
@@ -1788,16 +1929,14 @@ html, body {
             getJSON(`https://api.binance.com/api/v3/ticker/24hr?symbol=${c.sym}`, 8000),
           ]);
           const cs = kl.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }));
-          state.prices[c.sym] = +tk.lastPrice;
-          state.tickers[c.sym] = tk;
+          state.prices[c.sym] = +tk.lastPrice; state.tickers[c.sym] = tk;
           const ev = evaluate({ candles: cs, depth: null, htfBias: 0, fut: state.futures[c.sym] || null, chain: c.opt ? state.chainData[c.opt] : null, deribit: c.opt ? state.deribit[c.opt] : null, sym: c.sym });
           return { coin: c, price: +tk.lastPrice, chg: +tk.priceChangePercent, score: ev?.score || 0, dir: ev?.dir || 'NEUTRAL' };
         } catch { return { coin: c, price: NaN, chg: 0, score: 0, dir: 'NEUTRAL' }; }
       }));
       results.sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
-      state.scanResults = results;
-      renderScanner();
-      $('scanStatus').textContent = `Updated ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} · Sorted by strongest signal`;
+      state.scanResults = results; renderScanner();
+      $('scanStatus').textContent = `Updated ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} · Strongest first`;
     } catch { $('scanStatus').textContent = 'Scan error — check internet.'; }
   }
 
@@ -1807,39 +1946,21 @@ html, body {
     if (!list.length) { $('scannerList').innerHTML = '<div class="empty">No matching coin.</div>'; return; }
     $('scannerList').innerHTML = list.map((r) => {
       const cls = r.dir === 'BULLISH' ? 'win' : r.dir === 'BEARISH' ? 'loss' : 'open';
-      const lbl = r.dir === 'BULLISH' ? `BUY ${r.score > 0 ? '+' : ''}${r.score}` : r.dir === 'BEARISH' ? `SELL ${r.score}` : `WAIT ${r.score}`;
-      return `<div class="scan-row" data-pick="${r.coin.sym}">
-        <div class="scan-left"><strong>${r.coin.short} · ${esc(r.coin.name)}</strong><small>${esc(r.coin.coindcx)}</small></div>
-        <div class="scan-right">
-          <strong>${fmtPrice(r.price, r.coin.sym)}</strong>
-          <span class="pill ${cls}">${lbl}</span>
-        </div>
-      </div>`;
+      const lbl = r.dir === 'BULLISH' ? `BUY +${r.score}` : r.dir === 'BEARISH' ? `SELL ${r.score}` : `WAIT ${r.score}`;
+      return `<div class="scan-row" data-pick="${r.coin.sym}"><div class="scan-left"><strong>${r.coin.short} · ${esc(r.coin.name)}</strong><small>${esc(r.coin.coindcx)}</small></div><div class="scan-right"><strong>${fmtPrice(r.price, r.coin.sym)}</strong><span class="pill ${cls}">${lbl}</span></div></div>`;
     }).join('');
     $('scannerList').querySelectorAll('[data-pick]').forEach((el) => el.addEventListener('click', () => {
-      state.symbol = el.dataset.pick;
-      state.appMode = 'coindcx';
-      syncAppModeUI();
-      savePrefs();
-      renderCoinChips();
-      switchTab('tab-signal');
-      connectWS(state.symbol);
-      refresh(false);
+      state.symbol = el.dataset.pick; state.appMode = 'coindcx'; syncAppModeUI(); savePrefs();
+      renderCoinChips(); switchTab('tab-signal'); connectWS(state.symbol); refresh(false);
     }));
   }
 
-  // ==================== ALL OPTIONS (ALL STRIKES & EXPIRIES) ====================
   async function renderAllOptions(force = false) {
     const body = $('allOptBody');
     try {
-      const [chain, deribit] = await Promise.all([
-        fetchChain(state.chainAsset, force),
-        fetchDeribitSummary(state.chainAsset),
-      ]);
-      const sel = $('expirySelect');
-      sel.innerHTML = `<option value="ALL" ${state.expiryFilter === 'ALL' ? 'selected' : ''}>All Expiries (${chain.expiries.length})</option>` +
+      const [chain, deribit] = await Promise.all([fetchChain(state.chainAsset, force), fetchDeribitSummary(state.chainAsset)]);
+      $('expirySelect').innerHTML = `<option value="ALL" ${state.expiryFilter === 'ALL' ? 'selected' : ''}>All Expiries (${chain.expiries.length})</option>` +
         chain.expiries.map((e) => `<option value="${e.code}" ${state.expiryFilter === e.code ? 'selected' : ''}>${e.label}</option>`).join('');
-
       const sm = summarizeChain(chain, state.expiryFilter);
       if (sm) {
         $('chainPCR').textContent = sm.pcr.toFixed(2);
@@ -1848,34 +1969,20 @@ html, body {
         $('chainIV').textContent = sm.atmIV.toFixed(0) + '%';
       }
       $('deribitPCR').textContent = deribit ? deribit.pcr.toFixed(2) : '--';
-
-      const q = ($('optSearch').value || '').trim().toLowerCase();
-      const side = $('optSideFilter').value;
+      const q = ($('optSearch').value || '').trim().toLowerCase(), side = $('optSideFilter').value;
       const filtered = chain.all.filter((o) => {
         if (state.expiryFilter !== 'ALL' && o.expCode !== state.expiryFilter) return false;
         if (side !== 'ALL' && o.type !== side) return false;
         if (q && !o.symbol.toLowerCase().includes(q) && !String(o.strike).includes(q) && !o.expLabel.toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => Math.abs(a.strike - chain.spot) - Math.abs(b.strike - chain.spot) || a.expTs - b.expTs);
-
       $('optCountLabel').textContent = `${filtered.length} of ${chain.all.length} options`;
-      const slice = filtered.slice(0, 200); // crisp smooth mobile scroll while searchable over ALL!
-      body.innerHTML = slice.length ? slice.map((o) => {
+      body.innerHTML = filtered.slice(0, 200).map((o) => {
         const lotCost = o.mark * o.cv;
-        const costTxt = state.currency === 'INR' ? fmtINR(lotCost * state.usdInr, 0) : fmtUSD(lotCost, 2);
-        return `<tr data-osym="${esc(o.symbol)}">
-          <td style="text-align:left"><strong class="${o.type === 'C' ? 'green' : 'red'}">${esc(o.type)}</strong> ${o.strike.toLocaleString('en-US')} <span class="muted" style="font-size:9.5px">${esc(o.expLabel)}</span></td>
-          <td>${costTxt}</td>
-          <td class="muted">${o.iv > 0 ? o.iv.toFixed(0) + '%' : '--'}</td>
-          <td>${o.delta.toFixed(2)}</td>
-          <td>${fmtCompact(o.oi)}</td>
-        </tr>`;
-      }).join('') : '<tr><td colspan="5" class="empty-td">No matching option found.</td></tr>';
-
+        return `<tr data-osym="${esc(o.symbol)}"><td style="text-align:left"><strong class="${o.type === 'C' ? 'green' : 'red'}">${esc(o.type)}</strong> ${o.strike.toLocaleString('en-US')} <span class="muted" style="font-size:9.5px">${esc(o.expLabel)}</span></td><td>${state.currency === 'INR' ? fmtINR(lotCost * state.usdInr, 0) : fmtUSD(lotCost, 2)}</td><td class="muted">${o.iv > 0 ? o.iv.toFixed(0) + '%' : '--'}</td><td>${o.delta.toFixed(2)}</td><td>${fmtCompact(o.oi)}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" class="empty-td">No matching option found.</td></tr>';
       body.querySelectorAll('tr[data-osym]').forEach((tr) => tr.addEventListener('click', () => {
-        const o = chain.all.find((x) => x.symbol === tr.dataset.osym);
-        if (!o) return;
-        state.selectedOpt = o;
+        const o = chain.all.find((x) => x.symbol === tr.dataset.osym); if (!o) return;
         const lotCost = o.mark * o.cv;
         $('optDetailTitle').textContent = o.symbol;
         $('optDetailBody').innerHTML = `<div class="g-grid">
@@ -1885,57 +1992,38 @@ html, body {
           <div class="g-cell"><span>Delta / Gamma</span><strong>${o.delta.toFixed(3)} / ${o.gamma.toFixed(5)}</strong></div>
           <div class="g-cell"><span>Theta / Vega</span><strong>${o.theta.toFixed(2)}/d · ${o.vega.toFixed(2)}</strong></div>
           <div class="g-cell"><span>Bid / Ask</span><strong>${fmtUSD(o.bid, 1)} / ${fmtUSD(o.ask, 1)}</strong></div>
-        </div>
-        <button id="useOptCoachBtn" class="cta">Track This Option in Paper Coach</button>`;
+        </div><button id="useOptCoachBtn" class="cta">Track This Option in Coach</button>`;
         $('optDetailCard').style.display = 'block';
         $('useOptCoachBtn').addEventListener('click', () => {
-          const sym = o.asset + 'USDT';
-          const sp = state.prices[sym] || o.spot;
-          const dist = sp * 0.012;
-          const dir = o.type === 'C' ? 'BULLISH' : 'BEARISH';
-          state.trades.unshift({
-            id: 'O' + Date.now(), mode: 'LIVE', platform: 'COINDCX', source: 'option-pick',
-            symbol: sym, dir, label: o.symbol, score: dir === 'BULLISH' ? 40 : -40,
-            entry: sp, sl: dir === 'BULLISH' ? sp - dist : sp + dist,
-            t1: dir === 'BULLISH' ? sp + dist * 1.6 : sp - dist * 1.6, risk: dist,
-            holdWindow: '1–4 hrs', openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0,
-          });
-          saveTrades(); renderCoach(); renderTrades(); switchTab('tab-signal');
-          toast(`Tracking ${o.symbol} in Live Coach!`);
+          const sym = o.asset + 'USDT', sp = state.prices[sym] || o.spot, dist = sp * 0.012, dir = o.type === 'C' ? 'BULLISH' : 'BEARISH';
+          state.trades.unshift({ id: 'O' + Date.now(), mode: 'LIVE', platform: 'COINDCX', source: 'option', symbol: sym, dir, label: o.symbol, score: dir === 'BULLISH' ? 40 : -40, entry: sp, sl: dir === 'BULLISH' ? sp - dist : sp + dist, t1: dir === 'BULLISH' ? sp + dist * 1.6 : sp - dist * 1.6, risk: dist, investINR: state.investINR, lev: state.leverage, holdWindow: '1–4 hrs', openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0, pnlINR: 0 });
+          saveTrades(); renderCoach(); renderTrades(); switchTab('tab-signal'); toast(`Tracking ${o.symbol}!`);
         });
         $('optDetailCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }));
-    } catch (e) {
-      body.innerHTML = `<tr><td colspan="5" class="empty-td">Error: ${esc(e.message)}</td></tr>`;
-    }
+    } catch (e) { body.innerHTML = `<tr><td colspan="5" class="empty-td">Error: ${esc(e.message)}</td></tr>`; }
   }
 
-  // ==================== GROWW & INDIA TOOLS ====================
+  // ==================== GROWW & INDIA ====================
   function startGrowwCoachFromForm() {
-    const key = $('gwPreset').value;
-    const p = PRESETS[key] || PRESETS.NIFTY;
+    const key = $('gwPreset').value, p = PRESETS[key] || PRESETS.NIFTY;
     const strike = ($('gwStrike').value || '').trim() || `${p.strike} CE`;
-    const qty = Math.max(1, +$('gwQty').value || 1);
-    const buy = +$('gwBuyPrice').value;
+    const qty = Math.max(1, +$('gwQty').value || 1), buy = +$('gwBuyPrice').value;
     if (!(buy > 0)) return toast('Groww Buy Price ₹ daalein');
-
     const plan = $('gwPlan').value;
     const slPct = plan === 'safe' ? 0.20 : plan === 'swing' ? 0.30 : 0.25;
     const winPct = plan === 'safe' ? 0.35 : plan === 'swing' ? 0.70 : 0.45;
-    const sl = Math.max(0.1, buy * (1 - slPct));
-    const t1 = buy * (1 + winPct);
-    const cost = buy * p.lot * qty;
-
+    const sl = Math.max(0.1, buy * (1 - slPct)), t1 = buy * (1 + winPct);
+    const totalUnits = p.lot * qty;
     state.trades.unshift({
-      id: 'GW' + Date.now(), mode: 'INDIA', platform: 'GROWW', source: 'manual',
-      symbol: key, dir: strike.toUpperCase().includes('PE') ? 'BEARISH' : 'BULLISH',
-      label: `${p.label} ${strike} (${qty}L)`, score: 0,
-      entry: buy, lastCmp: buy, sl, t1, risk: buy - sl,
-      holdWindow: '15–90 min (intraday)', openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0,
+      id: 'GW' + Date.now(), mode: 'INDIA', platform: 'GROWW', source: 'manual', symbol: key,
+      dir: strike.toUpperCase().includes('PE') ? 'BEARISH' : 'BULLISH',
+      label: `${p.label} ${strike} (${qty}L)`, score: 0, entry: buy, lastCmp: buy, sl, t1, risk: buy - sl,
+      investINR: buy * totalUnits, totalUnits, lev: 1,
+      holdWindow: '15–90 min (intraday)', openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0, pnlINR: 0,
     });
     saveTrades(); renderCoach(); renderTrades();
-    $('growwGuideText').innerHTML = `Groww mein <strong>${esc(p.label)} ${esc(strike)}</strong> (${qty} lot ≈ ${fmtINR(cost, 0)})<br/>SL order: <strong class="red">${fmtINR(sl, 1)}</strong> · Stop-Win: <strong class="green">${fmtINR(t1, 1)}</strong><br/>Upar <strong>Coach Card</strong> mein live price daalte rahein!`;
-    toast('Groww Paper Coach started!');
+    toast(`Groww Coach started (${fmtINR(buy * totalUnits, 0)})`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1944,28 +2032,24 @@ html, body {
     $('inSpot').value = p.spot; $('inStrike').value = p.strike; $('inIV').value = p.iv;
     $('inDTE').value = p.dte; $('inLot').value = p.lot; $('inCallOI').value = p.callOI; $('inPutOI').value = p.putOI;
   }
-
   function calcIndia() {
     const k = $('inPreset').value, S = +$('inSpot').value, K = +$('inStrike').value, type = $('inType').value;
     const dte = +$('inDTE').value, iv = +$('inIV').value, lot = +$('inLot').value || 1;
     const cOI = +$('inCallOI').value || 0, pOI = +$('inPutOI').value || 0;
     if (!(S > 0 && K > 0 && dte > 0 && iv > 0)) return toast('Valid values daalein');
-
-    const bs = blackScholes(S, K, dte, iv, type);
-    const pcr = cOI > 0 ? pOI / cOI : null;
+    const bs = blackScholes(S, K, dte, iv, type), pcr = cOI > 0 ? pOI / cOI : null;
     const mv = S * (iv / 100) * Math.sqrt(dte / 365);
     const sl = Math.max(0.1, bs.price * 0.75), t1 = bs.price * 1.45;
-    state.indiaCalc = { k, type, label: `${PRESETS[k]?.label || k} ${K} ${type}`, entry: bs.price, sl, t1 };
-
+    state.indiaCalc = { k, type, label: `${PRESETS[k]?.label || k} ${K} ${type}`, entry: bs.price, sl, t1, lot };
     const out = $('indiaOut'); out.style.display = 'block';
     out.innerHTML = `<strong style="font-size:13px">${esc(state.indiaCalc.label)}</strong>
       <div class="res-grid">
         <div class="res-box"><span>Fair Price</span><strong>${fmtINR(bs.price, 2)}</strong></div>
         <div class="res-box"><span>1-Lot Cost</span><strong>${fmtINR(bs.price * lot, 0)}</strong></div>
-        <div class="res-box"><span>PCR</span><strong>${pcr ? pcr.toFixed(2) : '--'}</strong></div>
-        <div class="res-box"><span>Move (±)</span><strong>±${mv.toFixed(0)}</strong></div>
+        <div class="res-box"><span>Win par (+45%)</span><strong class="green">${fmtSignedINR((t1 - bs.price) * lot)}</strong></div>
+        <div class="res-box"><span>SL par (-25%)</span><strong class="red">${fmtSignedINR(-(bs.price - sl) * lot)}</strong></div>
+        <div class="res-box"><span>PCR / Move</span><strong>${pcr ? pcr.toFixed(2) : '--'} · ±${mv.toFixed(0)}</strong></div>
         <div class="res-box"><span>Delta / Theta</span><strong>${bs.delta.toFixed(2)} / ${bs.theta.toFixed(1)}</strong></div>
-        <div class="res-box"><span>SL / Stop-Win</span><strong><span class="red">${fmtINR(sl, 0)}</span> / <span class="green">${fmtINR(t1, 0)}</span></strong></div>
       </div>`;
     $('startIndiaCoachBtn').style.display = 'block';
   }
@@ -1974,20 +2058,15 @@ html, body {
   function connectWS(sym) {
     if (state.ws && state.wsSym === sym && state.ws.readyState <= 1) return;
     if (state.ws) try { state.ws.close(); } catch {}
-    clearTimeout(state.wsTimer);
-    state.wsSym = sym;
+    clearTimeout(state.wsTimer); state.wsSym = sym;
     try {
       const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@trade`);
-      state.ws = ws;
-      ws.onopen = () => setStatus('ok');
+      state.ws = ws; ws.onopen = () => setStatus('ok');
       ws.onmessage = (e) => {
         try {
           const p = +JSON.parse(e.data).p; if (!Number.isFinite(p)) return;
           state.prices[sym] = p;
-          if (state.candles.length) {
-            const c = state.candles[state.candles.length - 1];
-            c.c = p; if (p > c.h) c.h = p; if (p < c.l) c.l = p;
-          }
+          if (state.candles.length) { const c = state.candles[state.candles.length - 1]; c.c = p; if (p > c.h) c.h = p; if (p < c.l) c.l = p; }
           checkTrades(sym, p);
           if (sym === state.symbol) $('livePrice').textContent = fmtPrice(p, sym);
         } catch {}
@@ -2000,18 +2079,35 @@ html, body {
   async function refresh(force = false) {
     const sym = state.symbol, tf = state.tf, opt = COIN_MAP[sym]?.opt;
     try {
-      const [bundle, fut, chain, deribit] = await Promise.all([
-        fetchBundle(sym, tf),
+      const [k5, k15, k1h, ticker, depth, fut, chain, deribit] = await Promise.all([
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=5m&limit=80`),
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=15m&limit=80`),
+        getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=80`),
+        getJSON(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`),
+        getJSON(`https://api.binance.com/api/v3/depth?symbol=${sym}&limit=20`).catch(() => null),
         fetchFutures(sym),
         opt ? fetchChain(opt, force).catch(() => null) : Promise.resolve(null),
         opt ? fetchDeribitSummary(opt).catch(() => null) : Promise.resolve(null),
       ]);
+      const mapK = (arr) => arr.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }));
+      const c5 = mapK(k5), c15 = mapK(k15), c1h = mapK(k1h);
+      state.prices[sym] = +ticker.lastPrice; state.tickers[sym] = ticker; state.depth = depth;
+      state.candles = tf === '5m' ? c5 : tf === '15m' ? c15 : c1h;
+
+      const hCl = c1h.map((c) => c.c), h9 = ema(hCl, 9), h21 = ema(hCl, 21);
+      const he9 = h9[h9.length - 1], he21 = h21[h21.length - 1], hp = hCl[hCl.length - 1];
+      state.htfBias = he9 && he21 ? (he9 > he21 && hp > he21 ? 1 : he9 < he21 && hp < he21 ? -1 : 0) : 0;
+
       if (sym !== 'PAXGUSDT') {
         getJSON('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT', 6000)
           .then((t) => { state.tickers.PAXGUSDT = t; state.prices.PAXGUSDT = +t.lastPrice; renderPrice(); }).catch(() => {});
       }
-      state.signal = evaluate({ candles: bundle.candles, depth: bundle.depth, htfBias: bundle.htfBias, fut, chain, deribit, sym });
-      renderPrice(); renderSignal(); renderCoach(); drawChart();
+
+      state.scalp['5m'] = evaluateScalp(c5, depth, '5m', sym);
+      state.scalp['15m'] = evaluateScalp(c15, depth, '15m', sym);
+      state.signal = evaluate({ candles: state.candles, depth, htfBias: state.htfBias, fut, chain, deribit, sym });
+
+      renderPrice(); renderScalpCards(); renderSignal(); renderCoach(); drawChart();
       checkTrades(sym, state.prices[sym]);
       maybeAutoLog(state.signal);
       if (!state.ws || state.ws.readyState !== 1) setStatus('ok');
@@ -2021,10 +2117,7 @@ html, body {
   async function pollOtherOpen() {
     const syms = new Set(state.trades.filter((t) => t.status === 'OPEN' && t.mode === 'LIVE' && t.symbol !== state.symbol).map((t) => t.symbol));
     for (const s of syms) {
-      try {
-        const j = await getJSON(`https://api.binance.com/api/v3/ticker/price?symbol=${s}`, 6000);
-        if (+j.price > 0) { state.prices[s] = +j.price; checkTrades(s, +j.price); }
-      } catch {}
+      try { const j = await getJSON(`https://api.binance.com/api/v3/ticker/price?symbol=${s}`, 6000); if (+j.price > 0) { state.prices[s] = +j.price; checkTrades(s, +j.price); } } catch {}
     }
   }
 
@@ -2039,53 +2132,59 @@ html, body {
       if ($('panel-options').classList.contains('active')) renderAllOptions(false);
     }
   }
-
   function syncAppModeUI() {
     document.querySelectorAll('#appModeSeg .seg').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.appMode));
     $('coindcxSection').style.display = state.appMode === 'coindcx' ? 'flex' : 'none';
     $('growwSection').style.display = state.appMode === 'groww' ? 'flex' : 'none';
     if (state.appMode === 'coindcx') requestAnimationFrame(drawChart);
+    else renderGrowwCalcPreview();
   }
+  function openGuide() { $('guideModal').style.display = 'flex'; }
+  function closeGuide() { $('guideModal').style.display = 'none'; }
 
   function wire() {
     document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
-    document.querySelectorAll('#appModeSeg .seg').forEach((b) => b.addEventListener('click', () => {
-      state.appMode = b.dataset.mode; savePrefs(); syncAppModeUI();
-    }));
-
+    document.querySelectorAll('#appModeSeg .seg').forEach((b) => b.addEventListener('click', () => { state.appMode = b.dataset.mode; savePrefs(); syncAppModeUI(); }));
     document.querySelectorAll('#mktSeg .seg').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('#mktSeg .seg').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      const m = b.dataset.mkt;
-      $('panel-coins').classList.toggle('active', m === 'coins');
-      $('panel-options').classList.toggle('active', m === 'options');
-      $('panel-india').classList.toggle('active', m === 'india');
+      b.classList.add('active'); const m = b.dataset.mkt;
+      $('panel-coins').classList.toggle('active', m === 'coins'); $('panel-options').classList.toggle('active', m === 'options'); $('panel-india').classList.toggle('active', m === 'india');
       if (m === 'coins' && !state.scanResults.length) runCoinScanner();
       if (m === 'options') renderAllOptions(false);
     }));
 
-    $('soundBtn').textContent = state.soundOn ? '🔔' : '🔇';
-    $('soundBtn').addEventListener('click', () => {
-      state.soundOn = !state.soundOn; savePrefs();
-      $('soundBtn').textContent = state.soundOn ? '🔔' : '🔇';
-      toast(state.soundOn ? 'SL / Target alert sound ON' : 'Sound OFF');
-    });
+    $('guideBtn').addEventListener('click', openGuide);
+    $('scorePill').addEventListener('click', openGuide);
+    $('openGuideBanner').addEventListener('click', openGuide);
+    $('closeGuideBtn').addEventListener('click', closeGuide);
+    $('guideModal').addEventListener('click', (e) => { if (e.target === $('guideModal')) closeGuide(); });
 
-    $('currencyBtn').textContent = state.currency === 'INR' ? '₹ INR' : '$ USD';
+    $('soundBtn').textContent = state.soundOn ? '🔔' : '🔇';
+    $('soundBtn').addEventListener('click', () => { state.soundOn = !state.soundOn; savePrefs(); $('soundBtn').textContent = state.soundOn ? '🔔' : '🔇'; toast(state.soundOn ? 'Alert sound ON' : 'Sound OFF'); });
+
+    $('currencyBtn').textContent = state.currency === 'INR' ? '₹' : '$';
     $('currencyBtn').addEventListener('click', () => {
-      state.currency = state.currency === 'INR' ? 'USD' : 'INR';
-      $('currencyBtn').textContent = state.currency === 'INR' ? '₹ INR' : '$ USD';
+      state.currency = state.currency === 'INR' ? 'USD' : 'INR'; $('currencyBtn').textContent = state.currency === 'INR' ? '₹' : '$';
       savePrefs(); renderPrice(); renderSignal(); renderCoach(); renderTrades(); renderScanner();
       if ($('panel-options').classList.contains('active')) renderAllOptions(false);
     });
+    $('refreshBtn').addEventListener('click', () => { toast('Refreshing...'); refresh(true); });
 
-    $('refreshBtn').addEventListener('click', () => {
-      toast('Refreshing all 6 engines...');
-      refresh(true);
-      if ($('panel-coins').classList.contains('active')) runCoinScanner();
-      if ($('panel-options').classList.contains('active')) renderAllOptions(true);
+    // ₹ Investment Calculator inputs
+    $('investInput').value = state.investINR;
+    $('investInput').addEventListener('input', () => {
+      const v = +$('investInput').value;
+      if (v >= 100) { state.investINR = v; savePrefs(); renderInvestCalc(); }
     });
+    document.querySelectorAll('#quickAmt button').forEach((b) => b.addEventListener('click', () => {
+      state.investINR = +b.dataset.amt; $('investInput').value = state.investINR; savePrefs(); renderInvestCalc();
+    }));
+    $('levSelect').value = String(state.leverage);
+    $('levSelect').addEventListener('change', (e) => { state.leverage = +e.target.value; savePrefs(); renderInvestCalc(); });
+
+    // Scalp buttons
+    $('scalp5Btn').addEventListener('click', () => { if (state.scalp['5m']) logLiveSignal(state.scalp['5m'], 'scalp-5m'); });
+    $('scalp15Btn').addEventListener('click', () => { if (state.scalp['15m']) logLiveSignal(state.scalp['15m'], 'scalp-15m'); });
 
     document.querySelectorAll('#tfGroup .tf').forEach((b) => {
       b.classList.toggle('active', b.dataset.tf === state.tf);
@@ -2096,29 +2195,27 @@ html, body {
     });
 
     $('autoLogToggle').checked = state.autoLog;
-    $('autoLogToggle').addEventListener('change', (e) => {
-      state.autoLog = e.target.checked; savePrefs();
-      toast(state.autoLog ? 'Auto Paper Coach ON' : 'Auto OFF');
-    });
-
+    $('autoLogToggle').addEventListener('change', (e) => { state.autoLog = e.target.checked; savePrefs(); toast(state.autoLog ? 'Auto Paper Coach ON' : 'Auto OFF'); });
     $('buyCoachBtn').addEventListener('click', () => logLiveSignal(state.signal, 'manual'));
+
+    // Groww live ₹ preview listeners
+    ['gwPreset', 'gwQty', 'gwBuyPrice', 'gwPlan'].forEach((id) => {
+      $(id).addEventListener('input', renderGrowwCalcPreview);
+      $(id).addEventListener('change', renderGrowwCalcPreview);
+    });
     $('startGrowwBtn').addEventListener('click', startGrowwCoachFromForm);
 
     document.querySelectorAll('#resFilter .tf').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('#resFilter .tf').forEach((x) => x.classList.remove('active'));
       b.classList.add('active'); state.resFilter = b.dataset.rf; renderTrades();
     }));
-
     $('exportCsvBtn').addEventListener('click', exportCSV);
     $('clearBtn').addEventListener('click', () => {
-      if (state.trades.length && confirm('Saare test trades clear karein?')) {
-        state.trades = []; saveTrades(); renderCoach(); renderTrades(); toast('Cleared');
-      }
+      if (state.trades.length && confirm('Saare test trades clear karein?')) { state.trades = []; saveTrades(); renderCoach(); renderTrades(); toast('Cleared'); }
     });
 
     $('coinSearch').addEventListener('input', renderScanner);
     $('scanAllBtn').addEventListener('click', runCoinScanner);
-
     document.querySelectorAll('[data-chain-asset]').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('[data-chain-asset]').forEach((x) => x.classList.remove('active'));
       b.classList.add('active'); state.chainAsset = b.dataset.chainAsset; state.expiryFilter = 'ALL';
@@ -2136,13 +2233,13 @@ html, body {
       if (!state.indiaCalc) return;
       const c = state.indiaCalc;
       state.trades.unshift({
-        id: 'IN' + Date.now(), mode: 'INDIA', platform: 'GROWW', source: 'calc',
-        symbol: c.k, dir: c.type === 'CE' ? 'BULLISH' : 'BEARISH', label: c.label,
-        score: 0, entry: c.entry, lastCmp: c.entry, sl: c.sl, t1: c.t1, risk: Math.abs(c.entry - c.sl),
-        holdWindow: 'Intraday', openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0,
+        id: 'IN' + Date.now(), mode: 'INDIA', platform: 'GROWW', source: 'calc', symbol: c.k,
+        dir: c.type === 'CE' ? 'BULLISH' : 'BEARISH', label: c.label, score: 0,
+        entry: c.entry, lastCmp: c.entry, sl: c.sl, t1: c.t1, risk: Math.abs(c.entry - c.sl),
+        investINR: c.entry * c.lot, totalUnits: c.lot, lev: 1,
+        holdWindow: 'Intraday', openedAt: Date.now(), closedAt: null, status: 'OPEN', pnlR: 0, pnlINR: 0,
       });
-      saveTrades(); renderCoach(); renderTrades(); switchTab('tab-signal');
-      toast('Groww Setup started in Coach!');
+      saveTrades(); renderCoach(); renderTrades(); switchTab('tab-signal'); toast('Groww Setup in Coach!');
     });
 
     window.addEventListener('resize', () => { if ($('tab-signal').classList.contains('active')) drawChart(); });
@@ -2154,8 +2251,10 @@ html, body {
     renderCoinChips();
     syncAppModeUI();
     applyPreset('NIFTY');
+    renderGrowwCalcPreview();
     renderCoach();
     renderTrades();
+    updateCountdowns();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     fetchInr();
     fetchFNG();
@@ -2164,11 +2263,12 @@ html, body {
     setInterval(() => refresh(false), 15000);
     setInterval(pollOtherOpen, 10000);
     setInterval(() => {
+      updateCountdowns();
       document.querySelectorAll('.coach-timer[data-timer-for]').forEach((el) => {
         const t = state.trades.find((x) => x.id === el.dataset.timerFor);
         if (t && t.status === 'OPEN') el.textContent = `⏱ ${fmtDur(Date.now() - t.openedAt)} · ${t.platform || 'COINDCX'}`;
       });
-    }, 1000); // Live hold timer tick without disturbing inputs!
+    }, 1000);
     setInterval(fetchInr, 10 * 60 * 1000);
     setInterval(fetchFNG, 15 * 60 * 1000);
   }
