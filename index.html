@@ -183,6 +183,44 @@ html, body {
   margin-bottom: 10px;
 }
 
+/* 2-Day & 7-Day Multi-Day Summary Strip */
+.multiday-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 7px;
+}
+.multiday-strip div {
+  background: var(--card-2); border-radius: 8px; padding: 6px 4px; text-align: center;
+}
+.multiday-strip span { display: block; font-size: 9px; color: var(--muted); }
+.multiday-strip strong { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Live News & Big Investors Card */
+.news-filters { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin-bottom: 9px; }
+.news-filters::-webkit-scrollbar { display: none; }
+.nf {
+  flex: 0 0 auto; border: 1px solid var(--line); background: var(--card-2); color: var(--muted);
+  border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.nf.active { background: #f3f6fb; color: #0b0e14; border-color: #f3f6fb; }
+
+.news-list { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto; }
+.news-item {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
+  border-left: 3px solid var(--line);
+}
+.news-item.pos { border-left-color: var(--green); }
+.news-item.neg { border-left-color: var(--red); }
+.news-item.neu { border-left-color: var(--amber); }
+.news-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+.news-tags { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.ntag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 99px; background: rgba(255,255,255,0.07); color: #cbd5e1; }
+.ntag.whale { background: rgba(56,189,248,0.18); color: var(--blue); }
+.ntag.pos { background: var(--green-bg); color: var(--green); }
+.ntag.neg { background: var(--red-bg); color: var(--red); }
+.ntag.neu { background: var(--amber-bg); color: var(--amber); }
+.news-title { font-size: 12px; font-weight: 600; line-height: 1.38; color: var(--text); }
+.news-time { font-size: 9.5px; color: var(--muted); }
+
 .big-btn {
   width: 100%; border: none; border-radius: 12px; padding: 13px;
   font-size: 14px; font-weight: 800; cursor: pointer; background: var(--card-2); color: var(--muted);
@@ -447,7 +485,13 @@ html, body {
               <div class="checklist" id="checklist"></div>
             </div>
 
-            <!-- GLOBAL CONTEXT BAR -->
+            <!-- GLOBAL + 2-DAY DATA CONTEXT BAR -->
+            <div class="multiday-strip" id="multidayStrip" data-tip="Sirf 1 candle nahi — pichhle 24 ghante, 48 ghante (2 din) aur 7 din ka poora move yahan dikhta hai.">
+              <div><span>24h Move</span><strong id="md24">--</strong></div>
+              <div><span>2-Day Move</span><strong id="md48">--</strong></div>
+              <div><span>7-Day Move</span><strong id="md7d">--</strong></div>
+              <div><span>News Mood</span><strong id="mdNews">--</strong></div>
+            </div>
             <div class="global-strip" id="globalStrip" data-tip="Global crypto market cap 24h change, BTC dominance, aur 7-day Fear & Greed trend.">
               Global data loading...
             </div>
@@ -510,6 +554,30 @@ html, body {
             <button id="startGrowwBtn" class="big-btn ready-buy" style="margin-top:12px" data-tip="Groww paper trade monitor start karega — live price update karke hold/exit jaanein.">
               Groww Paper Trade Start Karein
             </button>
+          </div>
+        </div>
+        <!-- ==================== STEP 3: LIVE NEWS & BIG INVESTORS ==================== -->
+        <div class="card news-card" id="newsSection">
+          <div class="row-between" style="margin-bottom:8px">
+            <div>
+              <div class="label">3. Live Market News &amp; Big Investors</div>
+              <div class="tiny" id="newsMoodLine">CoinDesk, Cointelegraph, Decrypt, Elon/BlackRock &amp; ET India</div>
+            </div>
+            <button id="refreshNewsBtn" class="mini-btn" data-tip="Bade channels aur investors ki taaza news dobara load karein.">↻ News</button>
+          </div>
+
+          <div class="news-filters" id="newsFilters" data-tip="News filter karein: Sab, bade investors (Elon Musk / BlackRock / ETF / Fed), Crypto ya India (Economic Times).">
+            <button class="nf active" data-nf="all">Sab</button>
+            <button class="nf" data-nf="whale">🐋 Big Investors</button>
+            <button class="nf" data-nf="crypto">Crypto</button>
+            <button class="nf" data-nf="india">India (ET)</button>
+          </div>
+
+          <div class="news-list" id="newsList">
+            <div class="tiny" style="text-align:center;padding:16px 0">Live news channels se headlines aa rahi hain...</div>
+          </div>
+          <div class="tiny" style="margin-top:7px;opacity:0.8">
+            Source: Official public RSS feeds. Sentiment keyword-based estimate hai (financial advice nahi).
           </div>
         </div>
       </section>
@@ -634,6 +702,9 @@ html, body {
     usdInr: 92.6,
     global: null,      // { mcapChg24h, btcDom }
     fng7: null,        // [today, yday, ..., 7d ago]
+    news: [],          // [{ title, link, source, cat, whale, sent, ts }]
+    newsFilter: 'all',
+    newsStats: { pos: 0, neg: 0, neu: 0, score: 0, label: 'Loading' },
     prices: {},
     tickers: {},
     chartCandles: [],
@@ -804,6 +875,106 @@ html, body {
     finally { clearTimeout(t); }
   }
   const mapK = (arr) => arr.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }));
+
+  // ==================== LIVE NEWS & BIG-INVESTOR SENTIMENT ====================
+  const NEWS_FEEDS = [
+    { source: 'CoinDesk', cat: 'crypto', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
+    { source: 'Cointelegraph', cat: 'crypto', url: 'https://cointelegraph.com/rss' },
+    { source: 'Decrypt', cat: 'crypto', url: 'https://decrypt.co/feed' },
+    { source: 'Whales / Elon', cat: 'whale', url: 'https://news.google.com/rss/search?q=Bitcoin+OR+%22Elon+Musk%22+crypto+OR+BlackRock+ETF+OR+Saylor&hl=en-IN&gl=IN&ceid=IN:en' },
+    { source: 'ET Markets', cat: 'india', url: 'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms' },
+  ];
+  const WHALE_RE = /(elon|musk|blackrock|saylor|microstrategy|etf|fidelity|sec|fed\b|powell|rbi|trump|buffett|goldman|jpmorgan|whale|billion|treasury|sovereign|institutional)/i;
+  const POS_WORDS = /(surge|soar|rally|jump|gain|bull|breakout|buy|inflow|approve|adoption|record|high|boost|rebound|recover|upgrade|rise|up\b|accumulat|launch|back\b|support|bullish|optimis|profit)/i;
+  const NEG_WORDS = /(crash|dump|drop|fall|plunge|sink|bear|hack|exploit|flaw|loss|outflow|reject|lawsuit|ban|fraud|scam|warning|risk|fear|sell|liquida|slump|decline|downgrad|scrutiny|probe|fine|debt|panic)/i;
+
+  function scoreHeadline(title) {
+    const pos = POS_WORDS.test(title) ? 1 : 0;
+    const neg = NEG_WORDS.test(title) ? 1 : 0;
+    if (pos && !neg) return 'pos';
+    if (neg && !pos) return 'neg';
+    return 'neu';
+  }
+
+  async function fetchAllNews() {
+    const listEl = $('newsList');
+    if (listEl) listEl.innerHTML = '<div class="tiny" style="text-align:center;padding:14px 0">CoinDesk, Cointelegraph, Decrypt, Whales &amp; ET India check ho raha hai...</div>';
+    try {
+      const results = await Promise.all(NEWS_FEEDS.map(async (f) => {
+        try {
+          const j = await getJSON('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url), 10000);
+          return (j.items || []).slice(0, 8).map((it) => {
+            const title = (it.title || '').replace(/<[^>]+>/g, '').trim();
+            const whale = f.cat === 'whale' || WHALE_RE.test(title);
+            const ts = Date.parse((it.pubDate || '').replace(' ', 'T') + 'Z') || Date.now();
+            return { title, link: it.link || '#', source: f.source, cat: f.cat, whale, sent: scoreHeadline(title), ts };
+          });
+        } catch { return []; }
+      }));
+
+      const seen = new Set();
+      const merged = results.flat().filter((it) => {
+        const k = it.title.toLowerCase().slice(0, 48);
+        if (!it.title || seen.has(k)) return false;
+        seen.add(k); return true;
+      }).sort((a, b) => b.ts - a.ts);
+
+      state.news = merged;
+      let pos = 0, neg = 0, neu = 0, weighted = 0;
+      for (const n of merged) {
+        const w = n.whale ? 1.5 : 1;
+        if (n.sent === 'pos') { pos++; weighted += w; }
+        else if (n.sent === 'neg') { neg++; weighted -= w; }
+        else neu++;
+      }
+      const totalW = Math.max(1, pos + neg);
+      const score = Math.round((weighted / totalW) * 100);
+      const label = merged.length === 0 ? 'Unavailable' : score >= 20 ? 'Positive ▲' : score <= -20 ? 'Negative ▼' : 'Mixed / Neutral';
+      state.newsStats = { pos, neg, neu, score, label };
+      renderNews();
+      if (state.data[state.sym]) { state.research = evaluateResearch(state.sym); renderVerdict(); }
+    } catch {
+      if (listEl) listEl.innerHTML = '<div class="tiny" style="text-align:center;padding:14px 0">News load nahi hui — internet check karein.</div>';
+    }
+  }
+
+  function renderNews() {
+    const mood = $('newsMoodLine');
+    const st = state.newsStats;
+    if (mood && state.news.length) {
+      mood.textContent = `${state.news.length} taaza khabrein · ${st.pos} Positive · ${st.neg} Negative · Mood: ${st.label}`;
+    }
+    const listEl = $('newsList');
+    if (!listEl) return;
+    const f = state.newsFilter;
+    const filtered = state.news.filter((n) => {
+      if (f === 'whale') return n.whale;
+      if (f === 'crypto') return n.cat === 'crypto';
+      if (f === 'india') return n.cat === 'india';
+      return true;
+    }).slice(0, 20);
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="tiny" style="text-align:center;padding:14px 0">Is filter mein abhi koi khabar nahi mili.</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map((n) => {
+      const sLbl = n.sent === 'pos' ? '▲ Positive' : n.sent === 'neg' ? '▼ Negative' : '• Neutral';
+      const dt = new Date(n.ts);
+      const timeStr = isNaN(dt) ? '' : dt.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      return `<a class="news-item ${n.sent}" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">
+          <div class="news-tags">
+            <span class="ntag">${esc(n.source)}</span>
+            ${n.whale ? '<span class="ntag whale">🐋 Big Player</span>' : ''}
+            <span class="ntag ${n.sent}">${sLbl}</span>
+          </div>
+          <span class="news-time">${esc(timeStr)}</span>
+        </div>
+        <div class="news-title">${esc(n.title)}</div>
+      </a>`;
+    }).join('');
+  }
 
   async function fetchContextOnce() {
     const [er, g, f] = await Promise.all([
@@ -1001,9 +1172,30 @@ html, body {
       push(ok ? 'pass' : 'fail', `7. Moving Avg (EMA 20/50)`, `${isSwing ? '1D' : '4h'} EMA 20/50 ${hEmaBull ? 'bullish' : 'bearish'} hai.`);
     }
 
+    // 8. Live News & Big Investors Sentiment (CoinDesk / Cointelegraph / Decrypt / Elon/BlackRock / ET)
+    const ns = state.newsStats;
+    if (state.news.length) {
+      const newsOK = bias === 'NONE' ? false : (bias === 'BUY' && ns.score > -15) || (bias === 'SELL' && ns.score < 20);
+      if (bias === 'NONE') push('warn', `8. News & Big Investors`, `Mood: ${ns.label} (${ns.pos} Pos · ${ns.neg} Neg across ${state.news.length} headlines).`);
+      else if (newsOK) push('pass', `8. News & Big Investors Sath Hai`, `Mood: ${ns.label} (${ns.pos} Pos · ${ns.neg} Neg).`);
+      else push('fail', `8. News Ulat Chal Rahi Hai!`, `Bade channels/investors ki news: ${ns.label} — risk zyada hai.`);
+    } else {
+      push('warn', `8. Live News Check`, `Headlines load ho rahi hain...`);
+    }
+
+    // Multi-day move summary (24h, 48h / 2-day, 7-day) from closed candles
+    const calcMove = (arr, barsBack) => {
+      if (!arr || arr.length < barsBack + 2) return null;
+      const nowC = arr[arr.length - 1].c, oldC = arr[arr.length - 1 - barsBack].c;
+      return oldC > 0 ? ((nowC - oldC) / oldC) * 100 : null;
+    };
+    const m24 = calcMove(d.c1h, 24);
+    const m48 = calcMove(d.c1h, 48);
+    const m7d = calcMove(d.c1d, 7);
+
     const passed = checks.filter((c) => c.status === 'pass').length;
     const failed = checks.filter((c) => c.status === 'fail').length;
-    const ready = bias !== 'NONE' && passed >= 5 && failed <= 1 && feeSharePct <= 14;
+    const ready = bias !== 'NONE' && passed >= 6 && failed <= 1 && feeSharePct <= 14;
 
     const slPrice = bias === 'SELL' ? livePrice * (1 + slPct) : livePrice * (1 - slPct);
     const tgtPrice = bias === 'SELL' ? livePrice * (1 - tgtPct) : livePrice * (1 + tgtPct);
@@ -1013,6 +1205,7 @@ html, body {
       entry: livePrice, slPrice, tgtPrice, slPct, tgtPct,
       sup: sr.sup, res: sr.res, safeInvest, estWinINR, estLossINR, feeINR,
       holdTxt: isSwing ? '1–5 Din' : '4–18 Ghante',
+      m24, m48, m7d,
       stLine1h: supertrend(d.c1h, 10, 2.8),
       stLine4h: supertrend(d.c4h, 10, 2.8),
       stLine1d: supertrend(d.c1d, 10, 2.8),
@@ -1066,6 +1259,19 @@ html, body {
       const ico = c.status === 'pass' ? '✅' : c.status === 'fail' ? '❌' : '⚠️';
       return `<div class="chk-item ${c.status}"><span class="chk-ico">${ico}</span><div><strong>${esc(c.title)}</strong><small>${esc(c.detail)}</small></div></div>`;
     }).join('');
+
+    const setPct = (id, v) => {
+      const el = $(id); if (!el) return;
+      if (v == null || !Number.isFinite(v)) { el.textContent = '--'; el.className = ''; return; }
+      el.textContent = `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+      el.className = v >= 0 ? 'green' : 'red';
+    };
+    setPct('md24', r.m24); setPct('md48', r.m48); setPct('md7d', r.m7d);
+    const mdN = $('mdNews');
+    if (mdN) {
+      mdN.textContent = state.newsStats.label;
+      mdN.className = state.newsStats.score >= 20 ? 'green' : state.newsStats.score <= -20 ? 'red' : 'amber';
+    }
 
     const gm = state.global;
     $('globalStrip').textContent = gm
@@ -1570,6 +1776,11 @@ html, body {
     }));
 
     $('reResearchBtn').addEventListener('click', () => runFullResearch(state.sym, true));
+    $('refreshNewsBtn').addEventListener('click', () => { toast('News update ho rahi hai...'); fetchAllNews(); });
+    document.querySelectorAll('#newsFilters .nf').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#newsFilters .nf').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); state.newsFilter = b.dataset.nf; renderNews();
+    }));
     $('takeTradeBtn').addEventListener('click', startCoinDCXTrade);
     $('overrideBtn').addEventListener('click', startCoinDCXTrade);
 
@@ -1619,9 +1830,11 @@ html, body {
     renderHistory();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     fetchContextOnce().then(() => { if (state.data[state.sym]) { state.research = evaluateResearch(state.sym); renderVerdict(); } });
+    fetchAllNews();
     connectWS(state.sym);
     runFullResearch(state.sym, true);
-    setInterval(() => runFullResearch(state.sym, false), 60000); // Calm 1-minute research refresh (no frantic spam!)
+    setInterval(() => runFullResearch(state.sym, false), 60000); // Calm 1-minute research refresh
+    setInterval(fetchAllNews, 5 * 60 * 1000); // Refresh live news every 5 mins
     setInterval(async () => {
       const others = new Set(state.trades.filter((t) => t.status === 'OPEN' && t.platform === 'COINDCX' && t.sym !== state.sym).map((t) => t.sym));
       for (const s of others) {
