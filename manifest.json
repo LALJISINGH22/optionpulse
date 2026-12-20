@@ -1,0 +1,18 @@
+{
+  "name": "OptionPulse Live — Free Options Verifier",
+  "short_name": "OptionPulse",
+  "description": "Free legal live options scanner, option chain & paper-trading accuracy verifier (Crypto, Gold Proxy, NSE/MCX Calculator).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#bg)"/>
+  <rect x="10" y="10" width="172" height="172" rx="34" fill="none" stroke="#334155" stroke-width="2"/>
+  <rect x="38" y="96" width="14" height="44" rx="4" fill="#f43f5e"/>
+  <rect x="44" y="80" width="2" height="72" fill="#f43f5e"/>
+  <rect x="68" y="72" width="14" height="58" rx="4" fill="#10b981"/>
+  <rect x="74" y="58" width="2" height="84" fill="#10b981"/>
+  <rect x="98" y="84" width="14" height="36" rx="4" fill="#10b981"/>
+  <rect x="104" y="68" width="2" height="68" fill="#10b981"/>
+  <rect x="128" y="50" width="14" height="64" rx="4" fill="#38bdf8"/>
+  <rect x="134" y="38" width="2" height="90" fill="#38bdf8"/>
+  <polyline points="26,126 52,118 75,92 105,100 135,62 166,46" fill="none" stroke="url(#pulse)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
