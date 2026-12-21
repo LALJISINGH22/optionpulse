@@ -326,6 +326,47 @@ html, body {
 .toast { position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(14px); background: #f3f6fb; color: #0b0e14; padding: 9px 15px; border-radius: 99px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 150; max-width: 92vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Repeating Entry / Exit Alarm Overlay */
+.alarm-bg {
+  position: fixed; inset: 0; z-index: 250;
+  background: rgba(5, 8, 13, 0.85); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.alarm-box {
+  width: 100%; max-width: 360px; text-align: center;
+  background: #131926; border: 2px solid var(--blue);
+  border-radius: 22px; padding: 24px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+.alarm-box.win { border-color: var(--green); }
+.alarm-box.loss { border-color: var(--red); }
+.alarm-box.entry { border-color: var(--amber); }
+.alarm-pulse {
+  font-size: 42px; line-height: 1; margin-bottom: 10px;
+  animation: alarmPulse 0.85s ease-in-out infinite alternate;
+}
+@keyframes alarmPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+.alarm-tag {
+  display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px;
+  padding: 3px 10px; border-radius: 99px; background: var(--blue-bg); color: var(--blue); margin-bottom: 8px;
+}
+.alarm-box.win .alarm-tag { background: var(--green-bg); color: var(--green); }
+.alarm-box.loss .alarm-tag { background: var(--red-bg); color: var(--red); }
+.alarm-box.entry .alarm-tag { background: var(--amber-bg); color: var(--amber); }
+.alarm-title { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+.alarm-msg { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; }
+.alarm-done-btn {
+  width: 100%; border: none; border-radius: 14px; padding: 15px;
+  background: #f8fafc; color: #0b0e14; font-size: 16px; font-weight: 900; cursor: pointer;
+}
+.alarm-box.win .alarm-done-btn { background: var(--green); color: #052e16; }
+.alarm-box.loss .alarm-done-btn { background: var(--red); color: #fff; }
+.alarm-box.entry .alarm-done-btn { background: var(--amber); color: #0b0e14; }
+.alarm-done-btn:active { transform: scale(0.97); }
+
 </style>
 </head>
 <body>
@@ -738,10 +779,29 @@ html, body {
           <li><strong>Price Dekhein:</strong> Mouse hover ya finger touch karne par us candle ka exact time aur ₹ price dikhega.</li>
         </ul>
       </div>
+      <div class="h-sec">
+        <h4>Sound Alarm Test Karein</h4>
+        <p style="margin-bottom:8px">Lagane (BUY/SELL) aur nikalne (Target/SL) par lagaatar beep bajega — <strong>DONE</strong> dabate hi band hoga.</p>
+        <div style="display:flex;gap:8px">
+          <button id="testEntryAlarmBtn" class="mini-btn" style="flex:1;padding:8px">🔔 Entry Alarm Test</button>
+          <button id="testExitAlarmBtn" class="mini-btn" style="flex:1;padding:8px">✅ Exit Alarm Test</button>
+        </div>
+      </div>
       <div class="h-sec warn">
         <h4>⚠️ Imandaar Baat</h4>
         <p>Market mein 100% ya 90% guarantee kisi software ke paas nahi hoti. Pehle <strong>Mera Hisab</strong> mein 25–50 research-based paper trades ka asli result zaroor dekhein.</p>
       </div>
+    </div>
+  </div>
+
+  <!-- REPEATING ALARM OVERLAY (Stops ONLY when user clicks DONE) -->
+  <div id="alarmOverlay" class="alarm-bg" style="display:none">
+    <div class="alarm-box" id="alarmBox">
+      <div class="alarm-pulse" id="alarmIcon">🔔</div>
+      <div class="alarm-tag" id="alarmTag">ALERT</div>
+      <div class="alarm-title" id="alarmTitle">Abhi Check Karein!</div>
+      <div class="alarm-msg" id="alarmMsg">Beep band karne ke liye neeche DONE dabayein.</div>
+      <button id="alarmDoneBtn" class="alarm-done-btn">✓ DONE (Beep Band Karein)</button>
     </div>
   </div>
 
@@ -841,16 +901,80 @@ html, body {
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
+  // ==================== REPEATING ALARM ENGINE (STOPS ON DONE) ====================
+  let alarmInterval = null;
+  let alarmAudioCtx = null;
+  let lastEntryAlarmKey = '';
+
+  function ensureAudioCtx() {
+    if (!alarmAudioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) alarmAudioCtx = new AC();
+    }
+    if (alarmAudioCtx && alarmAudioCtx.state === 'suspended') {
+      alarmAudioCtx.resume().catch(() => {});
+    }
+    return alarmAudioCtx;
+  }
+
+  function playTonePattern(kind) {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const playTone = (freq, start, dur) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = kind === 'loss' ? 'sawtooth' : 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, now + start);
+        g.gain.exponentialRampToValueAtTime(0.14, now + start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + start); o.stop(now + start + dur + 0.02);
+      };
+      if (kind === 'win') {
+        playTone(784, 0, 0.16);
+        playTone(1046, 0.19, 0.24);
+        if (navigator.vibrate) navigator.vibrate([120, 60, 180]);
+      } else if (kind === 'loss') {
+        playTone(340, 0, 0.2);
+        playTone(240, 0.24, 0.28);
+        if (navigator.vibrate) navigator.vibrate([260, 80, 260]);
+      } else {
+        // entry signal (BUY / SELL ready!)
+        playTone(660, 0, 0.16);
+        playTone(880, 0.19, 0.16);
+        if (navigator.vibrate) navigator.vibrate([140, 70, 140]);
+      }
+    } catch {}
+  }
+
+  function startAlarm(kind, tag, title, msg, forceSound = false) {
+    stopAlarm(); // clear any previous loop first
+    const box = $('alarmBox');
+    box.className = 'alarm-box ' + (kind === 'win' ? 'win' : kind === 'loss' ? 'loss' : 'entry');
+    $('alarmIcon').textContent = kind === 'win' ? '✅' : kind === 'loss' ? '🚨' : '🔔';
+    $('alarmTag').textContent = tag;
+    $('alarmTitle').textContent = title;
+    $('alarmMsg').textContent = msg;
+    $('alarmOverlay').style.display = 'flex';
+
+    if (state.sound || forceSound) {
+      playTonePattern(kind);
+      const everyMs = kind === 'loss' ? 1150 : 1500;
+      alarmInterval = setInterval(() => playTonePattern(kind), everyMs);
+    }
+  }
+
+  function stopAlarm() {
+    if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+    if (navigator.vibrate) { try { navigator.vibrate(0); } catch {} }
+    if ($('alarmOverlay')) $('alarmOverlay').style.display = 'none';
+  }
+
   function beep(kind) {
     if (!state.sound) return;
-    try {
-      if (navigator.vibrate) navigator.vibrate(kind === 'win' ? [120, 60, 120] : [250]);
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.frequency.value = kind === 'win' ? 880 : 300; g.gain.value = 0.08;
-      o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 220);
-    } catch {}
+    playTonePattern(kind);
   }
 
   function fmtINR(v, dec = 0) {
@@ -1150,6 +1274,21 @@ html, body {
       renderVerdict();
       renderChart();
       renderActiveTrades();
+      // Trigger repeating Entry alarm once per fresh READY BUY/SELL signal!
+      if (state.sound && state.research?.ready) {
+        const key = `${sym}_${state.style}_${state.research.bias}`;
+        if (lastEntryAlarmKey !== key) {
+          lastEntryAlarmKey = key;
+          startAlarm(
+            'entry',
+            `SIGNAL READY · ${state.research.bias}`,
+            `ABHI ${state.research.bias} KAREIN!`,
+            `${COINS[sym].short} par ${state.research.passed}/${state.research.total} checks PASS hue. Sahi invest: ${fmtINR(state.research.safeInvest, 0)}.`
+          );
+        }
+      } else if (!state.research?.ready) {
+        lastEntryAlarmKey = '';
+      }
       $('liveDot').className = 'dot ok';
       if (showProgress) { step(100, 'Research complete!'); setTimeout(() => { prog.style.display = 'none'; }, 550); }
     } catch (e) {
@@ -1680,8 +1819,13 @@ html, body {
         t.pnl = t.invest * pct - t.invest * FEE_PCT;
         t.status = t.pnl >= 0 ? 'WIN' : 'LOSS';
         t.closedAt = Date.now(); changed = true;
-        beep(hitWin ? 'win' : 'loss');
-        toast(hitWin ? `TARGET HIT ✅ ${fmtSignedINR(t.pnl)}` : `STOP-LOSS HIT ❌ ${fmtSignedINR(t.pnl)}`, 4000);
+        if (hitWin) {
+          startAlarm('win', 'TARGET HIT · EXIT', 'Profit Book Karein!', `${t.label} target hit ho gaya! Net fayda: ${fmtSignedINR(t.pnl)}.`);
+          toast(`TARGET HIT ✅ ${fmtSignedINR(t.pnl)}`, 4000);
+        } else {
+          startAlarm('loss', 'STOP-LOSS HIT · EXIT', 'Abhi Exit Karein!', `${t.label} Stop-Loss hit ho gaya (${fmtSignedINR(t.pnl)}). Aur loss rokein!`);
+          toast(`STOP-LOSS HIT ❌ ${fmtSignedINR(t.pnl)}`, 4000);
+        }
       }
     }
     if (changed) { saveTrades(); renderHistory(); }
@@ -1746,7 +1890,12 @@ html, body {
     box.querySelectorAll('[data-gc]').forEach((b) => b.addEventListener('click', () => {
       const t = state.trades.find((x) => x.id === b.dataset.gc);
       const val = +(box.querySelector(`input[data-gi="${b.dataset.gc}"]`)?.value || 0);
-      if (t && val > 0) { t.cmp = val; saveTrades(); renderActiveTrades(); toast('Price updated'); }
+      if (t && val > 0) {
+        t.cmp = val; saveTrades(); renderActiveTrades();
+        if (val >= t.win) startAlarm('win', 'TARGET HIT · GROWW EXIT', 'Profit Book Karein!', `${t.label} target hit ho gaya! Abhi exit karein.`);
+        else if (val <= t.sl) startAlarm('loss', 'STOP-LOSS HIT · GROWW EXIT', 'Abhi Exit Karein!', `${t.label} Stop-Loss hit ho gaya! Loss rokein.`);
+        else toast('Price updated');
+      }
     }));
   }
 
@@ -2084,7 +2233,32 @@ html, body {
     });
 
     $('soundBtn').textContent = state.sound ? '🔔' : '🔇';
-    $('soundBtn').addEventListener('click', () => { state.sound = !state.sound; savePrefs(); $('soundBtn').textContent = state.sound ? '🔔' : '🔇'; toast(state.sound ? 'Sound ON' : 'Sound OFF'); });
+    $('soundBtn').addEventListener('click', () => {
+      state.sound = !state.sound; savePrefs();
+      $('soundBtn').textContent = state.sound ? '🔔' : '🔇';
+      if (state.sound) {
+        ensureAudioCtx();
+        playTonePattern('entry');
+        toast('Sound Alarm ON (Lagane & Nikalne par beep bajega!)');
+      } else {
+        stopAlarm();
+        toast('Sound Alarm OFF');
+      }
+    });
+    $('alarmDoneBtn').addEventListener('click', () => {
+      stopAlarm();
+      toast('Beep band ho gaya ✓');
+    });
+    $('testEntryAlarmBtn').addEventListener('click', () => {
+      ensureAudioCtx();
+      $('helpModal').style.display = 'none';
+      startAlarm('entry', 'TEST · ENTRY SIGNAL', 'ABHI BUY KAREIN!', 'Ye test alarm hai — DONE dabate hi beep band ho jayega.', true);
+    });
+    $('testExitAlarmBtn').addEventListener('click', () => {
+      ensureAudioCtx();
+      $('helpModal').style.display = 'none';
+      startAlarm('win', 'TEST · EXIT ALERT', 'Target Hit! Exit Karein!', 'Ye exit test alarm hai — DONE dabate hi beep band ho jayega.', true);
+    });
     $('helpBtn').addEventListener('click', () => { $('helpModal').style.display = 'flex'; });
     $('closeHelpBtn').addEventListener('click', () => { $('helpModal').style.display = 'none'; });
     $('helpModal').addEventListener('click', (e) => { if (e.target === $('helpModal')) $('helpModal').style.display = 'none'; });
