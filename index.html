@@ -269,6 +269,19 @@ html, body {
 .gw-verdict.ok { background: var(--green-bg); color: #dcfce7; }
 .gw-verdict.bad { background: var(--red-bg); color: #ffe4e6; }
 
+/* Groww Live Shares / TradingView Widgets */
+.gw-search-row { display: flex; gap: 6px; }
+.gw-search-row input {
+  flex: 1; background: var(--card); border: 1px solid var(--line); color: var(--text);
+  border-radius: 10px; padding: 8px 11px; font-size: 12.5px; font-weight: 600;
+}
+.chip-scroll { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chip-scroll::-webkit-scrollbar { display: none; }
+.chip-scroll .chip { flex: 0 0 auto; white-space: nowrap; }
+.tv-card { padding: 11px; }
+.tv-chart-box { width: 100%; height: 340px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0e121a; }
+.tv-gauge-box { width: 100%; height: 340px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0e121a; }
+
 /* History */
 .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .sum-box { background: var(--card-2); border-radius: 11px; padding: 12px; }
@@ -506,34 +519,102 @@ html, body {
           </div>
         </div>
 
-        <!-- ==================== GROWW GOAL PLANNER ==================== -->
+        <!-- ==================== GROWW LIVE SHARES, COMMODITIES & OPTIONS ==================== -->
         <div id="growwPane" class="stack" style="display:none">
+          <!-- Category Switch -->
+          <div class="picker-row">
+            <div class="chip-group" id="gwCatGroup" data-tip="Groww mein kya dekhna hai: Shares (Stocks), Options (SENSEX/NIFTY/BANKNIFTY), ya MCX (Gold/Silver/Crude).">
+              <button class="chip active" data-gwcat="shares">Shares</button>
+              <button class="chip" data-gwcat="options">Options</button>
+              <button class="chip" data-gwcat="mcx">MCX / Gold</button>
+            </div>
+            <div class="chip-group" id="gwTfGroup" data-tip="Chart aur Technical Buy/Sell meter ka time period chunein.">
+              <button class="chip" data-gwtf="15">15m</button>
+              <button class="chip active" data-gwtf="60">1h</button>
+              <button class="chip" data-gwtf="240">4h</button>
+              <button class="chip" data-gwtf="D">1D</button>
+            </div>
+          </div>
+
+          <!-- Custom Share Search (visible in Shares tab) -->
+          <div class="gw-search-row" id="gwSearchRow">
+            <input id="gwCustomStock" type="text" placeholder="Koi bhi share khojein (e.g. WIPRO, ZOMATO, SBIN)..." />
+            <button id="gwLoadCustomBtn" class="mini-btn">Dekhein</button>
+          </div>
+
+          <!-- Chips for active Groww category -->
+          <div class="chip-scroll" id="gwChips"></div>
+
+          <!-- LIVE TRADINGVIEW CHART (Full interactive!) -->
+          <div class="card tv-card">
+            <div class="row-between" style="margin-bottom:6px">
+              <div>
+                <div class="label" id="gwChartTitle">RELIANCE (Live Chart)</div>
+                <div class="tiny" id="gwChartNote">TradingView Official Free Feed · BSE / Global Ref</div>
+              </div>
+              <span class="ver-pill" id="gwLiveTag">LIVE</span>
+            </div>
+            <div class="tv-chart-box" id="tvChartBox"></div>
+          </div>
+
+          <!-- LIVE TECHNICAL BUY / SELL METER (26 Indicators!) -->
+          <div class="card tv-card">
+            <div class="row-between" style="margin-bottom:4px">
+              <div class="label">Live Technical Signal (26 Indicators)</div>
+              <span class="tiny" id="gwGaugeLabel">1h Analysis</span>
+            </div>
+            <div class="tiny" style="margin-bottom:6px">
+              Moving Averages + Oscillators milakar seedha dikhata hai: <strong>Strong Buy / Buy / Neutral / Sell / Strong Sell</strong>
+            </div>
+            <div class="tv-gauge-box" id="tvGaugeBox"></div>
+          </div>
+
+          <!-- GROWW GOAL & ACTION PLANNER -->
           <div class="card">
-            <div class="label">Groww · Goal-Based Option Planner</div>
-            <div class="tiny" style="margin:3px 0 12px">
-              Aapke upar set kiye <strong>Kul Paisa, Kamana Hai, aur Max Haar</strong> ke hisab se safe Lot aur Target/SL batayega.
+            <div class="label" id="gwPlanTitle">Groww · Share Buy / Sell Calculator</div>
+            <div class="tiny" style="margin:3px 0 10px" id="gwPlanSub">
+              Upar chart se live price dekhkar neeche bharein — app aapki <strong>Kul Paisa &amp; Max Haar</strong> limit ke hisab se exact Qty, SL aur Target batayega.
             </div>
 
-            <div class="g-form">
-              <label data-tip="Kaunsa NSE/MCX market hai.">
-                Market
-                <select id="gwMarket">
-                  <option value="NIFTY">NIFTY (Lot 75)</option>
-                  <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
-                  <option value="FINNIFTY">FINNIFTY (Lot 65)</option>
-                  <option value="MCX_GOLD">MCX Gold (Lot 10)</option>
-                  <option value="MCX_CRUDE">MCX Crude (Lot 100)</option>
+            <div class="g-form" id="gwShareFields">
+              <label data-tip="Upar live chart par dikh raha share ka abhi ka bhav (₹).">
+                Abhi ka Share Bhav (₹)
+                <input id="gwSharePx" type="number" step="0.5" value="1300" />
+              </label>
+              <label data-tip="Trade kaisa hai: Delivery (lamba hold) ya Intraday (aaj hi exit).">
+                Trade Type
+                <select id="gwTradeMode">
+                  <option value="swing">Swing / Delivery (2–10 Din)</option>
+                  <option value="intraday">Intraday (Aaj Hi Exit)</option>
                 </select>
               </label>
-              <label data-tip="Option strike ka naam jaise 24500 CE ya 24500 PE.">
-                Strike
-                <input id="gwStrike" type="text" value="24500 CE" />
+              <label data-tip="Stop-Loss kitna % neeche rakhna hai.">
+                Stop-Loss (%)
+                <input id="gwShareSLPct" type="number" step="0.2" min="0.5" value="2.0" />
               </label>
-              <label data-tip="Groww app par abhi option ka live premium price (₹).">
+              <label data-tip="Target profit kitna % upar rakhna hai.">
+                Target (%)
+                <input id="gwShareTgtPct" type="number" step="0.2" min="1" value="4.0" />
+              </label>
+            </div>
+
+            <div class="g-form" id="gwOptionFields" style="display:none">
+              <label data-tip="Agar meter BUY bol raha ho toh CE (Call) chunein; SELL bol raha ho toh PE (Put) chunein.">
+                Option Side
+                <select id="gwOptType">
+                  <option value="CE">CE — Upar (BUY meter par)</option>
+                  <option value="PE">PE — Neeche (SELL meter par)</option>
+                </select>
+              </label>
+              <label data-tip="Option ka Strike number (jaise 24500 ya 81000).">
+                Strike Number
+                <input id="gwStrike" type="text" value="81000" />
+              </label>
+              <label data-tip="Groww option chain mein is strike ka live premium (₹).">
                 Option Bhav (₹)
                 <input id="gwPrice" type="number" step="0.5" value="120" />
               </label>
-              <label data-tip="Trade kitni der tak rakhne ka plan hai.">
+              <label data-tip="Trade kitni der rakhna hai.">
                 Plan Type
                 <select id="gwStyle">
                   <option value="intraday">Intraday (1–5 Hr)</option>
@@ -545,13 +626,13 @@ html, body {
             <div class="gw-verdict" id="gwVerdict">Check ho raha hai...</div>
 
             <div class="plan-box" style="margin-top:10px">
-              <div class="plan-cell"><span>Safe Lots</span><strong id="gwLots">--</strong><small id="gwCost">--</small></div>
-              <div class="plan-cell"><span>Target Premium</span><strong class="green" id="gwTgt">--</strong><small id="gwTgtMove">--</small></div>
-              <div class="plan-cell"><span>SL Premium</span><strong class="red" id="gwSL">--</strong><small id="gwSLMove">--</small></div>
-              <div class="plan-cell"><span>Gold Ref (MCX)</span><strong id="gwGold">--</strong><small>Global spot</small></div>
+              <div class="plan-cell"><span id="gwLbl1">Safe Qty</span><strong id="gwLots">--</strong><small id="gwCost">--</small></div>
+              <div class="plan-cell"><span id="gwLbl2">Target Price</span><strong class="green" id="gwTgt">--</strong><small id="gwTgtMove">--</small></div>
+              <div class="plan-cell"><span id="gwLbl3">Stop-Loss</span><strong class="red" id="gwSL">--</strong><small id="gwSLMove">--</small></div>
+              <div class="plan-cell"><span>Gold Ref (₹/10g)</span><strong id="gwGold">--</strong><small>Global live spot</small></div>
             </div>
 
-            <button id="startGrowwBtn" class="big-btn ready-buy" style="margin-top:12px" data-tip="Groww paper trade monitor start karega — live price update karke hold/exit jaanein.">
+            <button id="startGrowwBtn" class="big-btn ready-buy" style="margin-top:10px" data-tip="Groww paper trade start karega — live price check karke hold/exit jaanein.">
               Groww Paper Trade Start Karein
             </button>
           </div>
@@ -681,12 +762,31 @@ html, body {
     SOLUSDT: { short: 'SOL', name: 'Solana', opt: null, fut: true },
     PAXGUSDT: { short: 'Gold', name: 'Gold (PAXG)', opt: null, fut: false },
   };
-  const GROWW_LOTS = {
-    NIFTY: { name: 'NIFTY', lot: 75 },
-    BANKNIFTY: { name: 'BANKNIFTY', lot: 30 },
-    FINNIFTY: { name: 'FINNIFTY', lot: 65 },
-    MCX_GOLD: { name: 'MCX Gold', lot: 10 },
-    MCX_CRUDE: { name: 'MCX Crude', lot: 100 },
+  const GROWW_CATALOG = {
+    shares: [
+      { id: 'RELIANCE', name: 'RELIANCE', tv: 'BSE:RELIANCE', lot: 1, defPx: 1300, note: 'BSE live (NSE bhav lagbhag same)' },
+      { id: 'HDFCBANK', name: 'HDFCBANK', tv: 'BSE:HDFCBANK', lot: 1, defPx: 1750, note: 'BSE live' },
+      { id: 'TCS', name: 'TCS', tv: 'BSE:TCS', lot: 1, defPx: 3900, note: 'BSE live' },
+      { id: 'INFY', name: 'INFY', tv: 'BSE:INFY', lot: 1, defPx: 1650, note: 'BSE live' },
+      { id: 'ICICIBANK', name: 'ICICIBANK', tv: 'BSE:ICICIBANK', lot: 1, defPx: 1280, note: 'BSE live' },
+      { id: 'SBIN', name: 'SBIN', tv: 'BSE:SBIN', lot: 1, defPx: 820, note: 'BSE live' },
+      { id: 'TATAMOTORS', name: 'TATAMOTORS', tv: 'BSE:TATAMOTORS', lot: 1, defPx: 780, note: 'BSE live' },
+      { id: 'ITC', name: 'ITC', tv: 'BSE:ITC', lot: 1, defPx: 440, note: 'BSE live' },
+      { id: 'BHARTIARTL', name: 'BHARTIARTL', tv: 'BSE:BHARTIARTL', lot: 1, defPx: 1650, note: 'BSE live' },
+      { id: 'LT', name: 'LT', tv: 'BSE:LT', lot: 1, defPx: 3600, note: 'BSE live' },
+    ],
+    options: [
+      { id: 'SENSEX', name: 'SENSEX', tv: 'BSE:SENSEX', lot: 20, defStrike: '81000', defPx: 180, note: 'BSE Sensex Live Index Chart (Lot 20)' },
+      { id: 'NIFTY', name: 'NIFTY 50', tv: 'BSE:SENSEX', lot: 75, defStrike: '24500', defPx: 120, note: 'Ref: Sensex trend (NSE Nifty index iframe free blocked)' },
+      { id: 'BANKNIFTY', name: 'BANKNIFTY', tv: 'BSE:BANK', lot: 30, defStrike: '52400', defPx: 220, note: 'Ref: BSE Bankex trend (Lot 30)' },
+      { id: 'FINNIFTY', name: 'FINNIFTY', tv: 'BSE:FINX', lot: 65, defStrike: '23600', defPx: 110, note: 'Ref: BSE Fin Service index (Lot 65)' },
+    ],
+    mcx: [
+      { id: 'MCX_GOLD', name: 'Gold (MCX)', tv: 'TVC:GOLD', lot: 10, defStrike: 'Gold Fut', defPx: 250, note: 'Global Gold XAU/USD Live Chart' },
+      { id: 'MCX_SILVER', name: 'Silver (MCX)', tv: 'TVC:SILVER', lot: 30, defStrike: 'Silver Fut', defPx: 200, note: 'Global Silver XAG/USD Live Chart' },
+      { id: 'MCX_CRUDE', name: 'Crude Oil', tv: 'TVC:USOIL', lot: 100, defStrike: 'Crude Oil', defPx: 120, note: 'Global WTI Crude Oil Live Chart' },
+      { id: 'MCX_NATGAS', name: 'Natural Gas', tv: 'NYMEX:NG1!', lot: 1250, defStrike: 'NatGas', defPx: 15, note: 'NYMEX Natural Gas Live Chart' },
+    ],
   };
 
   const state = {
@@ -695,6 +795,11 @@ html, body {
     style: 'intraday', // intraday | swing
     chartTf: '1h',     // 15m | 1h | 4h | 1d
     chartMode: 'line', // line | candle
+    gwCat: 'shares',   // shares | options | mcx
+    gwItemId: 'RELIANCE',
+    gwCustom: null,    // { id, name, tv, lot:1, defPx:1000, note }
+    gwTf: '60',        // 15 | 60 | 240 | D
+    gwMountedKey: '',
     capital: 5000,
     targetINR: 300,
     maxLossINR: 150,
@@ -1661,39 +1766,185 @@ html, body {
     }).join('') : '<div class="empty">Abhi koi trade nahi liya.</div>';
   }
 
-  // ==================== GROWW GOAL PLANNER ====================
+  // ==================== GROWW LIVE SHARES, OPTIONS & TRADINGVIEW WIDGETS ====================
+  function activeGrowwItem() {
+    if (state.gwCat === 'shares' && state.gwCustom && state.gwCustom.id === state.gwItemId) return state.gwCustom;
+    const list = GROWW_CATALOG[state.gwCat] || GROWW_CATALOG.shares;
+    return list.find((x) => x.id === state.gwItemId) || list[0];
+  }
+
+  function renderGrowwChips() {
+    const list = GROWW_CATALOG[state.gwCat] || GROWW_CATALOG.shares;
+    const items = (state.gwCat === 'shares' && state.gwCustom && !list.some((x) => x.id === state.gwCustom.id))
+      ? [state.gwCustom, ...list] : list;
+    $('gwChips').innerHTML = items.map((it) =>
+      `<button class="chip ${it.id === state.gwItemId ? 'active' : ''}" data-gwid="${esc(it.id)}">${esc(it.name)}</button>`
+    ).join('');
+    $('gwChips').querySelectorAll('[data-gwid]').forEach((b) => b.addEventListener('click', () => {
+      state.gwItemId = b.dataset.gwid;
+      const it = activeGrowwItem();
+      if (state.gwCat === 'shares') $('gwSharePx').value = it.defPx || 1000;
+      else {
+        $('gwStrike').value = it.defStrike || '';
+        $('gwPrice').value = it.defPx || 120;
+      }
+      renderGrowwChips();
+      mountTradingViewWidgets(true);
+      renderGroww();
+    }));
+
+    $('gwSearchRow').style.display = state.gwCat === 'shares' ? 'flex' : 'none';
+    $('gwShareFields').style.display = state.gwCat === 'shares' ? 'grid' : 'none';
+    $('gwOptionFields').style.display = state.gwCat === 'shares' ? 'none' : 'grid';
+    $('gwPlanTitle').textContent = state.gwCat === 'shares'
+      ? 'Groww · Share Buy / Sell Calculator'
+      : state.gwCat === 'mcx'
+        ? 'Groww · MCX Commodity Planner'
+        : 'Groww · Option (CE/PE) Planner';
+  }
+
+  function mountTradingViewWidgets(force = false) {
+    if (state.app !== 'groww') return;
+    const item = activeGrowwItem();
+    const key = `${item.tv}_${state.gwTf}`;
+    $('gwChartTitle').textContent = `${item.name} · Live Chart`;
+    $('gwChartNote').textContent = `${item.note} · TradingView Free Official`;
+    const tfName = state.gwTf === '15' ? '15m' : state.gwTf === '60' ? '1h' : state.gwTf === '240' ? '4h' : '1D';
+    $('gwGaugeLabel').textContent = `${tfName} Analysis`;
+
+    if (!force && state.gwMountedKey === key) return;
+    state.gwMountedKey = key;
+
+    // 1. TradingView Advanced Interactive Chart
+    const chartBox = $('tvChartBox');
+    chartBox.innerHTML = '';
+    const cWrap = document.createElement('div');
+    cWrap.className = 'tradingview-widget-container';
+    cWrap.style.cssText = 'height:100%;width:100%';
+    const cDiv = document.createElement('div');
+    cDiv.className = 'tradingview-widget-container__widget';
+    cDiv.style.cssText = 'height:100%;width:100%';
+    const cScript = document.createElement('script');
+    cScript.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    cScript.async = true;
+    cScript.textContent = JSON.stringify({
+      autosize: true,
+      symbol: item.tv,
+      interval: state.gwTf,
+      timezone: 'Asia/Kolkata',
+      theme: 'dark',
+      style: '1',
+      locale: 'en',
+      backgroundColor: '#0e121a',
+      gridColor: 'rgba(255,255,255,0.06)',
+      hide_side_toolbar: true,
+      allow_symbol_change: false,
+      save_image: false,
+      calendar: false,
+      support_host: 'https://www.tradingview.com',
+    });
+    cWrap.appendChild(cDiv); cWrap.appendChild(cScript);
+    chartBox.appendChild(cWrap);
+
+    // 2. TradingView Live 26-Indicator Technical Analysis Gauge (Strong Buy / Buy / Neutral / Sell / Strong Sell)
+    const gBox = $('tvGaugeBox');
+    gBox.innerHTML = '';
+    const gWrap = document.createElement('div');
+    gWrap.className = 'tradingview-widget-container';
+    gWrap.style.cssText = 'height:100%;width:100%';
+    const gDiv = document.createElement('div');
+    gDiv.className = 'tradingview-widget-container__widget';
+    const gScript = document.createElement('script');
+    gScript.src = 'https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js';
+    gScript.async = true;
+    const tvInterval = state.gwTf === '15' ? '15m' : state.gwTf === '60' ? '1h' : state.gwTf === '240' ? '4h' : '1D';
+    gScript.textContent = JSON.stringify({
+      interval: tvInterval,
+      width: '100%',
+      isTransparent: true,
+      height: '100%',
+      symbol: item.tv,
+      showIntervalTabs: false,
+      displayMode: 'single',
+      locale: 'en',
+      colorTheme: 'dark',
+    });
+    gWrap.appendChild(gDiv); gWrap.appendChild(gScript);
+    gBox.appendChild(gWrap);
+  }
+
   function renderGroww() {
-    const m = GROWW_LOTS[$('gwMarket').value] || GROWW_LOTS.NIFTY;
+    const item = activeGrowwItem();
+    $('gwGold').textContent = state.prices.PAXGUSDT ? fmtINR((state.prices.PAXGUSDT * state.usdInr) / 31.1034768 * 10, 0) : '--';
+    const v = $('gwVerdict');
+
+    if (state.gwCat === 'shares') {
+      const px = +$('gwSharePx').value || 0;
+      const slPct = Math.max(0.5, +$('gwShareSLPct').value || 2) / 100;
+      const tgtPct = Math.max(1, +$('gwShareTgtPct').value || 4) / 100;
+      const sl = Math.max(0.5, px * (1 - slPct));
+      const tgt = px * (1 + tgtPct);
+      const lossPerShare = Math.max(0.1, px - sl);
+      const maxByCap = px > 0 ? Math.floor(state.capital / px) : 0;
+      const maxByRisk = Math.floor(state.maxLossINR / lossPerShare);
+      const safeQty = Math.min(maxByCap, Math.max(0, maxByRisk));
+      const cost = safeQty * px;
+      const estWin = safeQty * (tgt - px);
+      const estLoss = safeQty * lossPerShare;
+
+      $('gwLbl1').textContent = 'Safe Share Qty';
+      $('gwLots').textContent = `${safeQty} Share`;
+      $('gwCost').textContent = `Lagaya: ${fmtINR(cost, 0)}`;
+      $('gwLbl2').textContent = 'Target Price';
+      $('gwTgt').textContent = px > 0 ? fmtINR(tgt, 1) : '--';
+      $('gwTgtMove').textContent = `+${(tgtPct * 100).toFixed(1)}% (+${fmtINR(estWin, 0)})`;
+      $('gwLbl3').textContent = 'Stop-Loss';
+      $('gwSL').textContent = px > 0 ? fmtINR(sl, 1) : '--';
+      $('gwSLMove').textContent = `-${(slPct * 100).toFixed(1)}% (-${fmtINR(estLoss, 0)})`;
+
+      if (safeQty < 1) {
+        v.className = 'gw-verdict bad';
+        v.innerHTML = `⚠️ <strong>${esc(item.name)} (₹${px})</strong> ke liye budget ya Max Haar limit kam hai. Sasta share chunein ya Max Haar thoda badhayein.`;
+      } else {
+        v.className = 'gw-verdict ok';
+        v.innerHTML = `✅ <strong>Upar Technical Meter "BUY" ho tab hi</strong> Groww mein <strong>${safeQty} ${esc(item.name)} share</strong> ₹${px} par buy karein. SL <strong>₹${sl.toFixed(1)}</strong> · Target <strong>₹${tgt.toFixed(1)}</strong>.`;
+      }
+      return { kind: 'share', item, price: px, qty: safeQty, lots: safeQty, cost, sl, tgt, maxSafeLots: safeQty };
+    }
+
+    // Options or MCX
     const price = +$('gwPrice').value || 0;
-    const oneLotCost = price * m.lot;
+    const oneLotCost = price * item.lot;
     const maxSafeLots = oneLotCost > 0 ? Math.floor(state.capital / oneLotCost) : 0;
     const lots = Math.max(1, maxSafeLots);
-    const qty = lots * m.lot, cost = price * qty;
+    const qty = lots * item.lot, cost = price * qty;
     const slPts = state.maxLossINR / qty, tgtPts = state.targetINR / qty;
     const sl = Math.max(0.5, price - slPts), tgt = price + tgtPts;
     const slPct = price > 0 ? (slPts / price) * 100 : 0;
     const tgtPct = price > 0 ? (tgtPts / price) * 100 : 0;
 
+    $('gwLbl1').textContent = 'Safe Lots';
     $('gwLots').textContent = maxSafeLots >= 1 ? `${lots} Lot (${qty} qty)` : `0 Lot (Budget Kam)`;
     $('gwCost').textContent = `Cost: ${fmtINR(cost, 0)}`;
+    $('gwLbl2').textContent = 'Target Premium';
     $('gwTgt').textContent = price > 0 ? fmtINR(tgt, 1) : '--';
     $('gwTgtMove').textContent = `+${tgtPct.toFixed(1)}% (+${fmtINR(state.targetINR, 0)})`;
+    $('gwLbl3').textContent = 'SL Premium';
     $('gwSL').textContent = price > 0 ? fmtINR(sl, 1) : '--';
     $('gwSLMove').textContent = `-${slPct.toFixed(1)}% (-${fmtINR(state.maxLossINR, 0)})`;
-    $('gwGold').textContent = state.prices.PAXGUSDT ? fmtINR((state.prices.PAXGUSDT * state.usdInr) / 31.1034768 * 10, 0) : '--';
 
-    const v = $('gwVerdict');
+    const side = $('gwOptType').value;
     if (maxSafeLots < 1) {
       v.className = 'gw-verdict bad';
-      v.innerHTML = `❌ <strong>Is option ka 1 lot ${fmtINR(oneLotCost, 0)} ka hai</strong> — aapka budget ${fmtINR(state.capital, 0)} kam hai. Sasta strike ya zyada capital chahiye.`;
+      v.innerHTML = `❌ <strong>${esc(item.name)} 1 lot ${fmtINR(oneLotCost, 0)} ka hai</strong> — aapka budget ${fmtINR(state.capital, 0)} kam hai. Shares tab use karein ya sasta strike chunein.`;
     } else if (slPct < 5) {
       v.className = 'gw-verdict bad';
-      v.innerHTML = `⚠️ <strong>Max Haar limit bahut chhoti hai (${slPct.toFixed(1)}%).</strong> Option 1 minute mein ${slPct.toFixed(1)}% hil jaata hai — turant SL hit hoga! Loss limit badhayein ya CoinDCX Spot use karein.`;
+      v.innerHTML = `⚠️ <strong>Max Haar limit bahut chhoti hai (${slPct.toFixed(1)}%).</strong> Option turant kat sakta hai — Shares tab try karein ya limit badhayein.`;
     } else {
       v.className = 'gw-verdict ok';
-      v.innerHTML = `✅ <strong>1 Lot fit baith raha hai!</strong> Groww mein ₹${price} par buy karke SL <strong>₹${sl.toFixed(1)}</strong> aur Target <strong>₹${tgt.toFixed(1)}</strong> set karein. (${$('gwStyle').value === 'swing' ? 'Swing mein Theta decay ka dhyan rakhein!' : 'Intraday check!'})`;
+      v.innerHTML = `✅ Meter ${side === 'CE' ? '<strong>BUY</strong>' : '<strong>SELL</strong>'} ho tab Groww mein <strong>${esc(item.name)} ${esc($('gwStrike').value)} ${side}</strong> ₹${price} par buy karein. SL <strong>₹${sl.toFixed(1)}</strong> · Target <strong>₹${tgt.toFixed(1)}</strong>.`;
     }
-    return { m, price, lots, qty, cost, sl, tgt, maxSafeLots };
+    return { kind: 'opt', item, price, lots, qty, cost, sl, tgt, maxSafeLots };
   }
 
   // ==================== WEBSOCKET + TOOLTIPS + WIRING ====================
@@ -1784,17 +2035,55 @@ html, body {
     $('takeTradeBtn').addEventListener('click', startCoinDCXTrade);
     $('overrideBtn').addEventListener('click', startCoinDCXTrade);
 
-    ['gwMarket', 'gwStrike', 'gwPrice', 'gwStyle'].forEach((id) => { $(id).addEventListener('input', renderGroww); $(id).addEventListener('change', renderGroww); });
+    // Groww categories, timeframes, custom share search & inputs
+    document.querySelectorAll('#gwCatGroup .chip').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#gwCatGroup .chip').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      state.gwCat = b.dataset.gwcat;
+      state.gwItemId = GROWW_CATALOG[state.gwCat][0].id;
+      const it = activeGrowwItem();
+      if (state.gwCat === 'shares') $('gwSharePx').value = it.defPx || 1000;
+      else { $('gwStrike').value = it.defStrike || ''; $('gwPrice').value = it.defPx || 120; }
+      renderGrowwChips();
+      mountTradingViewWidgets(true);
+      renderGroww();
+    }));
+    document.querySelectorAll('#gwTfGroup .chip').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#gwTfGroup .chip').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      state.gwTf = b.dataset.gwtf;
+      mountTradingViewWidgets(true);
+    }));
+    const loadCustom = () => {
+      const raw = ($('gwCustomStock').value || '').trim().toUpperCase().replace(/[^A-Z0-9&]/g, '');
+      if (!raw) return toast('Share ka naam likhein (e.g. WIPRO, SBIN)');
+      state.gwCustom = { id: raw, name: raw, tv: `BSE:${raw}`, lot: 1, defPx: +$('gwSharePx').value || 500, note: 'BSE live search' };
+      state.gwItemId = raw;
+      renderGrowwChips();
+      mountTradingViewWidgets(true);
+      renderGroww();
+      toast(`${raw} chart load ho raha hai`);
+    };
+    $('gwLoadCustomBtn').addEventListener('click', loadCustom);
+    $('gwCustomStock').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadCustom(); });
+
+    ['gwSharePx', 'gwTradeMode', 'gwShareSLPct', 'gwShareTgtPct', 'gwOptType', 'gwStrike', 'gwPrice', 'gwStyle'].forEach((id) => {
+      const el = $(id); if (!el) return;
+      el.addEventListener('input', renderGroww); el.addEventListener('change', renderGroww);
+    });
     $('startGrowwBtn').addEventListener('click', () => {
-      const g = renderGroww(); if (g.maxSafeLots < 1) return toast('Budget kam hai — 1 lot nahi aa raha');
+      const g = renderGroww();
+      if (g.maxSafeLots < 1) return toast('Budget ya Max Haar limit kam hai');
+      const label = g.kind === 'share'
+        ? `${g.item.name} (${g.qty} share)`
+        : `${g.item.name} ${$('gwStrike').value} ${$('gwOptType').value} (${g.lots}L)`;
       state.trades.unshift({
-        id: 'GW' + Date.now(), platform: 'GROWW', sym: $('gwMarket').value, side: 'BUY',
-        label: `${g.m.name} ${$('gwStrike').value} (${g.lots}L)`,
-        entry: g.price, cmp: g.price, sl: g.sl, win: g.tgt, invest: g.cost, qty: g.qty,
-        holdTxt: $('gwStyle').value === 'swing' ? '1–3 Din' : '1–5 Ghante',
+        id: 'GW' + Date.now(), platform: 'GROWW', sym: g.item.id, side: 'BUY',
+        label, entry: g.price, cmp: g.price, sl: g.sl, win: g.tgt, invest: g.cost, qty: g.qty,
+        holdTxt: g.kind === 'share' ? ($('gwTradeMode').value === 'swing' ? '2–10 Din' : 'Intraday') : ($('gwStyle').value === 'swing' ? '1–3 Din' : '1–5 Ghante'),
         openedAt: Date.now(), status: 'OPEN', pnl: 0,
       });
-      saveTrades(); renderActiveTrades(); renderHistory(); toast('Groww paper trade started!');
+      saveTrades(); renderActiveTrades(); renderHistory(); toast(`Groww paper trade start: ${label}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
@@ -1816,8 +2105,17 @@ html, body {
     $('growwPane').style.display = state.app === 'groww' ? 'flex' : 'none';
     $('modeLineBtn').classList.toggle('active', state.chartMode === 'line');
     $('modeCandleBtn').classList.toggle('active', state.chartMode === 'candle');
-    if (state.app === 'coindcx') requestAnimationFrame(renderChart);
-    else renderGroww();
+    if (state.app === 'coindcx') {
+      requestAnimationFrame(renderChart);
+      if (state.newsFilter === 'india') { state.newsFilter = 'all'; document.querySelectorAll('#newsFilters .nf').forEach((x) => x.classList.toggle('active', x.dataset.nf === 'all')); renderNews(); }
+    } else {
+      renderGrowwChips();
+      mountTradingViewWidgets(false);
+      renderGroww();
+      state.newsFilter = 'india';
+      document.querySelectorAll('#newsFilters .nf').forEach((x) => x.classList.toggle('active', x.dataset.nf === 'india'));
+      renderNews();
+    }
   }
 
   function boot() {
