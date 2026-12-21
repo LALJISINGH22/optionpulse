@@ -1,4 +1,4 @@
-const CACHE_NAME = 'optionpulse-v8';
+const CACHE_NAME = 'optionpulse-v9';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

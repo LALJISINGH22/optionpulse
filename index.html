@@ -553,19 +553,22 @@ html, body {
                 <div class="label" id="gwChartTitle">RELIANCE (Live Chart)</div>
                 <div class="tiny" id="gwChartNote">TradingView Official Free Feed · BSE / Global Ref</div>
               </div>
-              <span class="ver-pill" id="gwLiveTag">LIVE</span>
+              <a id="gwOpenChartBtn" class="mini-btn" href="https://s.tradingview.com/widgetembed/?symbol=BSE%3ARELIANCE&interval=D&theme=dark&style=1&locale=en" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ Bada Chart</a>
             </div>
             <div class="tv-chart-box" id="tvChartBox"></div>
+            <div class="tiny" style="margin-top:5px;text-align:center">
+              Chrome/Safari phone par chart yahin live dikhta hai. Blank dikhe toh <strong>↗ Bada Chart</strong> dabayein.
+            </div>
           </div>
 
           <!-- LIVE TECHNICAL BUY / SELL METER (26 Indicators!) -->
           <div class="card tv-card">
             <div class="row-between" style="margin-bottom:4px">
               <div class="label">Live Technical Signal (26 Indicators)</div>
-              <span class="tiny" id="gwGaugeLabel">1h Analysis</span>
+              <a id="gwOpenGaugeBtn" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ Buy/Sell Meter</a>
             </div>
-            <div class="tiny" style="margin-bottom:6px">
-              Moving Averages + Oscillators milakar seedha dikhata hai: <strong>Strong Buy / Buy / Neutral / Sell / Strong Sell</strong>
+            <div class="tiny" style="margin-bottom:6px" id="gwGaugeLabel">
+              1D Analysis · Strong Buy / Buy / Neutral / Sell / Strong Sell
             </div>
             <div class="tv-gauge-box" id="tvGaugeBox"></div>
           </div>
@@ -1835,18 +1838,7 @@ html, body {
     if (!force && state.gwMountedKey === key) return;
     state.gwMountedKey = key;
 
-    // 1. Direct TradingView Chart iframe (instant, rock-solid!)
-    const chartBox = $('tvChartBox');
-    chartBox.innerHTML = '';
-    const cFrame = document.createElement('iframe');
-    cFrame.title = `${item.name} Chart`;
-    cFrame.setAttribute('loading', 'eager');
-    cFrame.src = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(item.tv)}&interval=${encodeURIComponent(state.gwTf)}&theme=dark&style=1&locale=en&timezone=Asia%2FKolkata&hide_side_toolbar=1&allow_symbol_change=0&withdateranges=1&saveimage=0`;
-    chartBox.appendChild(cFrame);
-
-    // 2. Direct TradingView Technical Analysis Buy/Sell Gauge iframe
-    const gBox = $('tvGaugeBox');
-    gBox.innerHTML = '';
+    const chartUrl = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(item.tv)}&interval=${encodeURIComponent(state.gwTf)}&theme=dark&style=1&locale=en&timezone=Asia%2FKolkata&hide_side_toolbar=1&allow_symbol_change=0&withdateranges=1&saveimage=0`;
     const taIntervalMap = { '15': '15m', '60': '1h', '240': '4h', D: '1D', W: '1W', M: '1M' };
     const taCfg = {
       interval: taIntervalMap[state.gwTf] || '1D',
@@ -1859,10 +1851,26 @@ html, body {
       locale: 'en',
       colorTheme: 'dark',
     };
+    const gaugeUrl = `https://www.tradingview-widget.com/embed-widget/technical-analysis/?locale=en#${encodeURIComponent(JSON.stringify(taCfg))}`;
+    if ($('gwOpenChartBtn')) $('gwOpenChartBtn').href = chartUrl;
+    if ($('gwOpenGaugeBtn')) $('gwOpenGaugeBtn').href = gaugeUrl;
+
+    // 1. Direct TradingView Chart iframe (instant, rock-solid!)
+    const chartBox = $('tvChartBox');
+    chartBox.innerHTML = '';
+    const cFrame = document.createElement('iframe');
+    cFrame.title = `${item.name} Chart`;
+    cFrame.setAttribute('loading', 'eager');
+    cFrame.src = chartUrl;
+    chartBox.appendChild(cFrame);
+
+    // 2. Direct TradingView Technical Analysis Buy/Sell Gauge iframe
+    const gBox = $('tvGaugeBox');
+    gBox.innerHTML = '';
     const gFrame = document.createElement('iframe');
     gFrame.title = `${item.name} Technical Analysis`;
     gFrame.setAttribute('loading', 'eager');
-    gFrame.src = `https://www.tradingview-widget.com/embed-widget/technical-analysis/?locale=en#${encodeURIComponent(JSON.stringify(taCfg))}`;
+    gFrame.src = gaugeUrl;
     gBox.appendChild(gFrame);
   }
 
