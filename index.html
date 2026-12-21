@@ -279,8 +279,9 @@ html, body {
 .chip-scroll::-webkit-scrollbar { display: none; }
 .chip-scroll .chip { flex: 0 0 auto; white-space: nowrap; }
 .tv-card { padding: 11px; }
-.tv-chart-box { width: 100%; height: 340px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0e121a; }
-.tv-gauge-box { width: 100%; height: 340px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0e121a; }
+.tv-chart-box { width: 100%; height: 350px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0e121a; }
+.tv-gauge-box { width: 100%; height: 365px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0e121a; }
+.tv-chart-box iframe, .tv-gauge-box iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 /* History */
 .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -798,7 +799,7 @@ html, body {
     gwCat: 'shares',   // shares | options | mcx
     gwItemId: 'RELIANCE',
     gwCustom: null,    // { id, name, tv, lot:1, defPx:1000, note }
-    gwTf: '60',        // 15 | 60 | 240 | D
+    gwTf: 'D',         // D | W | M (BSE EOD) or 15 | 60 | 240 | D (MCX global)
     gwMountedKey: '',
     capital: 5000,
     targetINR: 300,
@@ -1803,74 +1804,66 @@ html, body {
         : 'Groww · Option (CE/PE) Planner';
   }
 
+  function renderGrowwTfButtons() {
+    const isMCX = state.gwCat === 'mcx';
+    const opts = isMCX
+      ? [{ v: '15', l: '15m' }, { v: '60', l: '1h' }, { v: '240', l: '4h' }, { v: 'D', l: '1D' }]
+      : [{ v: 'D', l: '1D' }, { v: 'W', l: '1W' }, { v: 'M', l: '1M' }];
+    if (!opts.some((o) => o.v === state.gwTf)) state.gwTf = isMCX ? '60' : 'D';
+    $('gwTfGroup').innerHTML = opts.map((o) =>
+      `<button class="chip ${o.v === state.gwTf ? 'active' : ''}" data-gwtf="${o.v}">${o.l}</button>`
+    ).join('');
+    $('gwTfGroup').querySelectorAll('[data-gwtf]').forEach((b) => b.addEventListener('click', () => {
+      state.gwTf = b.dataset.gwtf;
+      renderGrowwTfButtons();
+      mountTradingViewWidgets(true);
+    }));
+  }
+
   function mountTradingViewWidgets(force = false) {
     if (state.app !== 'groww') return;
+    renderGrowwTfButtons();
     const item = activeGrowwItem();
     const key = `${item.tv}_${state.gwTf}`;
-    $('gwChartTitle').textContent = `${item.name} · Live Chart`;
-    $('gwChartNote').textContent = `${item.note} · TradingView Free Official`;
-    const tfName = state.gwTf === '15' ? '15m' : state.gwTf === '60' ? '1h' : state.gwTf === '240' ? '4h' : '1D';
-    $('gwGaugeLabel').textContent = `${tfName} Analysis`;
+    $('gwChartTitle').textContent = `${item.name} · Chart`;
+    $('gwChartNote').textContent = state.gwCat === 'mcx'
+      ? `${item.note} · Live TradingView`
+      : `${item.note} · Free BSE Daily/Weekly/Monthly data`;
+    const tfLabels = { '15': '15m', '60': '1h', '240': '4h', D: '1D', W: '1W', M: '1M' };
+    $('gwGaugeLabel').textContent = `${tfLabels[state.gwTf] || state.gwTf} Analysis`;
 
     if (!force && state.gwMountedKey === key) return;
     state.gwMountedKey = key;
 
-    // 1. TradingView Advanced Interactive Chart
+    // 1. Direct TradingView Chart iframe (instant, rock-solid!)
     const chartBox = $('tvChartBox');
     chartBox.innerHTML = '';
-    const cWrap = document.createElement('div');
-    cWrap.className = 'tradingview-widget-container';
-    cWrap.style.cssText = 'height:100%;width:100%';
-    const cDiv = document.createElement('div');
-    cDiv.className = 'tradingview-widget-container__widget';
-    cDiv.style.cssText = 'height:100%;width:100%';
-    const cScript = document.createElement('script');
-    cScript.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-    cScript.async = true;
-    cScript.textContent = JSON.stringify({
-      autosize: true,
-      symbol: item.tv,
-      interval: state.gwTf,
-      timezone: 'Asia/Kolkata',
-      theme: 'dark',
-      style: '1',
-      locale: 'en',
-      backgroundColor: '#0e121a',
-      gridColor: 'rgba(255,255,255,0.06)',
-      hide_side_toolbar: true,
-      allow_symbol_change: false,
-      save_image: false,
-      calendar: false,
-      support_host: 'https://www.tradingview.com',
-    });
-    cWrap.appendChild(cDiv); cWrap.appendChild(cScript);
-    chartBox.appendChild(cWrap);
+    const cFrame = document.createElement('iframe');
+    cFrame.title = `${item.name} Chart`;
+    cFrame.setAttribute('loading', 'eager');
+    cFrame.src = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(item.tv)}&interval=${encodeURIComponent(state.gwTf)}&theme=dark&style=1&locale=en&timezone=Asia%2FKolkata&hide_side_toolbar=1&allow_symbol_change=0&withdateranges=1&saveimage=0`;
+    chartBox.appendChild(cFrame);
 
-    // 2. TradingView Live 26-Indicator Technical Analysis Gauge (Strong Buy / Buy / Neutral / Sell / Strong Sell)
+    // 2. Direct TradingView Technical Analysis Buy/Sell Gauge iframe
     const gBox = $('tvGaugeBox');
     gBox.innerHTML = '';
-    const gWrap = document.createElement('div');
-    gWrap.className = 'tradingview-widget-container';
-    gWrap.style.cssText = 'height:100%;width:100%';
-    const gDiv = document.createElement('div');
-    gDiv.className = 'tradingview-widget-container__widget';
-    const gScript = document.createElement('script');
-    gScript.src = 'https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js';
-    gScript.async = true;
-    const tvInterval = state.gwTf === '15' ? '15m' : state.gwTf === '60' ? '1h' : state.gwTf === '240' ? '4h' : '1D';
-    gScript.textContent = JSON.stringify({
-      interval: tvInterval,
+    const taIntervalMap = { '15': '15m', '60': '1h', '240': '4h', D: '1D', W: '1W', M: '1M' };
+    const taCfg = {
+      interval: taIntervalMap[state.gwTf] || '1D',
       width: '100%',
-      isTransparent: true,
-      height: '100%',
+      isTransparent: false,
+      height: 365,
       symbol: item.tv,
       showIntervalTabs: false,
       displayMode: 'single',
       locale: 'en',
       colorTheme: 'dark',
-    });
-    gWrap.appendChild(gDiv); gWrap.appendChild(gScript);
-    gBox.appendChild(gWrap);
+    };
+    const gFrame = document.createElement('iframe');
+    gFrame.title = `${item.name} Technical Analysis`;
+    gFrame.setAttribute('loading', 'eager');
+    gFrame.src = `https://www.tradingview-widget.com/embed-widget/technical-analysis/?locale=en#${encodeURIComponent(JSON.stringify(taCfg))}`;
+    gBox.appendChild(gFrame);
   }
 
   function renderGroww() {
@@ -2041,18 +2034,13 @@ html, body {
       b.classList.add('active');
       state.gwCat = b.dataset.gwcat;
       state.gwItemId = GROWW_CATALOG[state.gwCat][0].id;
+      state.gwTf = state.gwCat === 'mcx' ? '60' : 'D';
       const it = activeGrowwItem();
       if (state.gwCat === 'shares') $('gwSharePx').value = it.defPx || 1000;
       else { $('gwStrike').value = it.defStrike || ''; $('gwPrice').value = it.defPx || 120; }
       renderGrowwChips();
       mountTradingViewWidgets(true);
       renderGroww();
-    }));
-    document.querySelectorAll('#gwTfGroup .chip').forEach((b) => b.addEventListener('click', () => {
-      document.querySelectorAll('#gwTfGroup .chip').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      state.gwTf = b.dataset.gwtf;
-      mountTradingViewWidgets(true);
     }));
     const loadCustom = () => {
       const raw = ($('gwCustomStock').value || '').trim().toUpperCase().replace(/[^A-Z0-9&]/g, '');
